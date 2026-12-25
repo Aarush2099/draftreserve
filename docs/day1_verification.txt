@@ -1,0 +1,31 @@
+=== UNITTEST ===  
+test_champions_consumed_matches_union_of_all_game_picks (test_fearless_rules.TestFearlessRules.test_champions_consumed_matches_union_of_all_game_picks) ... ok
+test_each_game_has_ten_picks_and_ten_bans (test_fearless_rules.TestFearlessRules.test_each_game_has_ten_picks_and_ten_bans) ... ok
+test_fearless_carryover_no_champion_repeat_across_games (test_fearless_rules.TestFearlessRules.test_fearless_carryover_no_champion_repeat_across_games)
+Hard Fearless: no champion picked in Games 1..k may be picked again in Game k+1. ... ok
+test_fearless_carryover_per_team_no_repeat (test_fearless_rules.TestFearlessRules.test_fearless_carryover_per_team_no_repeat)
+Per-team Fearless Draft check using explicit player assignments. ... ok
+test_fearless_mode_is_hard_fearless_both_teams (test_fearless_rules.TestFearlessRules.test_fearless_mode_is_hard_fearless_both_teams) ... ok
+test_fixture_has_five_games (test_fearless_rules.TestFearlessRules.test_fixture_has_five_games) ... ok
+test_fixture_marked_synthetic (test_fearless_rules.TestFearlessRules.test_fixture_marked_synthetic) ... ok
+test_no_duplicate_bans_within_a_game (test_fearless_rules.TestFearlessRules.test_no_duplicate_bans_within_a_game) ... ok
+test_no_duplicate_picks_within_a_game (test_fearless_rules.TestFearlessRules.test_no_duplicate_picks_within_a_game) ... ok
+test_picks_and_bans_do_not_overlap_within_a_game (test_fearless_rules.TestFearlessRules.test_picks_and_bans_do_not_overlap_within_a_game) ... ok
+test_filter_before_utc_excludes_equal_and_future_timestamps (test_fearless_rules.TestParserSafetyHelpers.test_filter_before_utc_excludes_equal_and_future_timestamps) ... ok
+test_parse_envelopes_flags_invalid_series (test_fearless_rules.TestParserSafetyHelpers.test_parse_envelopes_flags_invalid_series) ... ok
+test_parse_envelopes_handles_multi_session_without_duplicating_games (test_fearless_rules.TestParserSafetyHelpers.test_parse_envelopes_handles_multi_session_without_duplicating_games)
+Synthetic multi-session stream where sequenceNumber resets to 1. ... ok
+test_guard_rejects_fixture_missing_synthetic_flag (test_fearless_rules.TestZeroLeakGuard.test_guard_rejects_fixture_missing_synthetic_flag)
+Any JSON under fixtures/ without '"synthetic": true' must fail. ... ok
+test_guard_rejects_proprietary_json_snippet (test_fearless_rules.TestZeroLeakGuard.test_guard_rejects_proprietary_json_snippet)
+Content scan must fail on simulated proprietary event markers. ... ok
+test_zero_leak_guard_passes (test_fearless_rules.TestZeroLeakGuard.test_zero_leak_guard_passes)
+The check_no_proprietary_data.py guard script must pass (exit 0). ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.571s
+
+OK
+  
+=== ZERO-LEAK GUARD ===  
+ZERO-LEAK GUARD PASSED — no proprietary data tracked in the repo.

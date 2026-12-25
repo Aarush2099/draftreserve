@@ -1,0 +1,23 @@
+# DraftReserve — zero-leak repo protections
+# Proprietary GRID data (licensed, must NOT be committed)
+*.zst
+*.jsonl
+*.parquet
+*.duckdb
+*.sqlite
+grid-data/
+data/raw/
+data/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv/
+venv/
+.ipynb_checkpoints
+
+# OS
+.DS_Store
+Thumbs.db

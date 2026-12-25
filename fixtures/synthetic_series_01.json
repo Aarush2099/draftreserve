@@ -1,0 +1,150 @@
+{
+  "series_id": "synthetic-01",
+  "synthetic": true,
+  "event": "Synthetic LCS Fearless Draft Showcase",
+  "stage": "Playoffs",
+  "scheduled_start": "2026-01-10T18:00:00Z",
+  "format": "best-of-5",
+  "teams": [
+    {"name": "Team Alpha", "side": "blue"},
+    {"name": "Team Bravo", "side": "red"}
+  ],
+  "games": [
+    {
+      "game_number": 1,
+      "map": "Summoner's Rift",
+      "patch": "15.1",
+      "picks": ["Gwen", "Xin Zhao", "Taliyah", "Jhin", "Nautilus", "Aatrox", "Vi", "Akali", "Aphelios", "Rell"],
+      "bans": ["Yone", "Azir", "Kalista", "Ryze", "Poppy", "K'Sante", "Rumble", "Skarner", "Varus", "Bard"],
+      "winner": "Team Bravo",
+      "players": {
+        "Team Alpha": [
+          {"player": "AlphaTop", "character": "Gwen", "role": "top"},
+          {"player": "AlphaJungle", "character": "Xin Zhao", "role": "jungle"},
+          {"player": "AlphaMid", "character": "Taliyah", "role": "mid"},
+          {"player": "AlphaBot", "character": "Jhin", "role": "bot"},
+          {"player": "AlphaSupport", "character": "Nautilus", "role": "support"}
+        ],
+        "Team Bravo": [
+          {"player": "BravoTop", "character": "Aatrox", "role": "top"},
+          {"player": "BravoJungle", "character": "Vi", "role": "jungle"},
+          {"player": "BravoMid", "character": "Akali", "role": "mid"},
+          {"player": "BravoBot", "character": "Aphelios", "role": "bot"},
+          {"player": "BravoSupport", "character": "Rell", "role": "support"}
+        ]
+      }
+    },
+    {
+      "game_number": 2,
+      "map": "Summoner's Rift",
+      "patch": "15.1",
+      "picks": ["Renekton", "Sejuani", "Syndra", "Ezreal", "Lulu", "Ornn", "Viego", "Azir", "Kai'Sa", "Thresh"],
+      "bans": ["Gwen", "Xin Zhao", "Taliyah", "Jhin", "Nautilus", "Aatrox", "Vi", "Akali", "Aphelios", "Rell"],
+      "winner": "Team Alpha",
+      "players": {
+        "Team Alpha": [
+          {"player": "AlphaTop", "character": "Renekton", "role": "top"},
+          {"player": "AlphaJungle", "character": "Sejuani", "role": "jungle"},
+          {"player": "AlphaMid", "character": "Syndra", "role": "mid"},
+          {"player": "AlphaBot", "character": "Ezreal", "role": "bot"},
+          {"player": "AlphaSupport", "character": "Lulu", "role": "support"}
+        ],
+        "Team Bravo": [
+          {"player": "BravoTop", "character": "Ornn", "role": "top"},
+          {"player": "BravoJungle", "character": "Viego", "role": "jungle"},
+          {"player": "BravoMid", "character": "Azir", "role": "mid"},
+          {"player": "BravoBot", "character": "Kai'Sa", "role": "bot"},
+          {"player": "BravoSupport", "character": "Thresh", "role": "support"}
+        ]
+      }
+    },
+    {
+      "game_number": 3,
+      "map": "Summoner's Rift",
+      "patch": "15.1",
+      "picks": ["Gnar", "Amumu", "Orianna", "Xayah", "Rakan", "Maokai", "LeBlanc", "Lucian", "Braum", "Poppy"],
+      "bans": ["Renekton", "Sejuani", "Syndra", "Ezreal", "Lulu", "Ornn", "Viego", "Azir", "Kai'Sa", "Thresh"],
+      "winner": "Team Bravo",
+      "players": {
+        "Team Alpha": [
+          {"player": "AlphaTop", "character": "Gnar", "role": "top"},
+          {"player": "AlphaJungle", "character": "Amumu", "role": "jungle"},
+          {"player": "AlphaMid", "character": "Orianna", "role": "mid"},
+          {"player": "AlphaBot", "character": "Xayah", "role": "bot"},
+          {"player": "AlphaSupport", "character": "Rakan", "role": "support"}
+        ],
+        "Team Bravo": [
+          {"player": "BravoTop", "character": "Maokai", "role": "top"},
+          {"player": "BravoJungle", "character": "LeBlanc", "role": "jungle"},
+          {"player": "BravoMid", "character": "Lucian", "role": "mid"},
+          {"player": "BravoBot", "character": "Braum", "role": "bot"},
+          {"player": "BravoSupport", "character": "Poppy", "role": "support"}
+        ]
+      }
+    },
+    {
+      "game_number": 4,
+      "map": "Summoner's Rift",
+      "patch": "15.1",
+      "picks": ["Sion", "Skarner", "Twisted Fate", "Varus", "Seraphine", "Cho'Gath", "Lee Sin", "Zilean", "Caitlyn", "Nami"],
+      "bans": ["Gnar", "Amumu", "Orianna", "Xayah", "Rakan", "Maokai", "LeBlanc", "Lucian", "Braum", "Poppy"],
+      "winner": "Team Alpha",
+      "players": {
+        "Team Alpha": [
+          {"player": "AlphaTop", "character": "Sion", "role": "top"},
+          {"player": "AlphaJungle", "character": "Skarner", "role": "jungle"},
+          {"player": "AlphaMid", "character": "Twisted Fate", "role": "mid"},
+          {"player": "AlphaBot", "character": "Varus", "role": "bot"},
+          {"player": "AlphaSupport", "character": "Seraphine", "role": "support"}
+        ],
+        "Team Bravo": [
+          {"player": "BravoTop", "character": "Cho'Gath", "role": "top"},
+          {"player": "BravoJungle", "character": "Lee Sin", "role": "jungle"},
+          {"player": "BravoMid", "character": "Zilean", "role": "mid"},
+          {"player": "BravoBot", "character": "Caitlyn", "role": "bot"},
+          {"player": "BravoSupport", "character": "Nami", "role": "support"}
+        ]
+      }
+    },
+    {
+      "game_number": 5,
+      "map": "Summoner's Rift",
+      "patch": "15.1",
+      "picks": ["Jayce", "Corki", "Zed", "Sivir", "Yuumi", "Malphite", "Karma", "Yasuo", "Samira", "Pyke"],
+      "bans": ["Sion", "Skarner", "Twisted Fate", "Varus", "Seraphine", "Cho'Gath", "Lee Sin", "Zilean", "Caitlyn", "Nami"],
+      "winner": "Team Alpha",
+      "players": {
+        "Team Alpha": [
+          {"player": "AlphaTop", "character": "Jayce", "role": "top"},
+          {"player": "AlphaJungle", "character": "Corki", "role": "jungle"},
+          {"player": "AlphaMid", "character": "Zed", "role": "mid"},
+          {"player": "AlphaBot", "character": "Sivir", "role": "bot"},
+          {"player": "AlphaSupport", "character": "Yuumi", "role": "support"}
+        ],
+        "Team Bravo": [
+          {"player": "BravoTop", "character": "Malphite", "role": "top"},
+          {"player": "BravoJungle", "character": "Karma", "role": "jungle"},
+          {"player": "BravoMid", "character": "Yasuo", "role": "mid"},
+          {"player": "BravoBot", "character": "Samira", "role": "bot"},
+          {"player": "BravoSupport", "character": "Pyke", "role": "support"}
+        ]
+      }
+    }
+  ],
+  "champions_consumed": [
+    "Aatrox", "Akali", "Amumu", "Aphelios", "Azir", "Braum", "Caitlyn", "Cho'Gath",
+    "Corki", "Ezreal", "Gnar", "Gwen", "Jayce", "Jhin", "Kai'Sa", "Karma",
+    "LeBlanc", "Lee Sin", "Lucian", "Lulu", "Malphite", "Maokai", "Nami", "Nautilus",
+    "Orianna", "Ornn", "Poppy", "Pyke", "Rakan", "Rell", "Renekton", "Samira",
+    "Sejuani", "Seraphine", "Sion", "Sivir", "Skarner", "Syndra", "Taliyah", "Thresh",
+    "Twisted Fate", "Varus", "Vi", "Viego", "Xayah", "Xin Zhao", "Yasuo", "Yuumi",
+    "Zed", "Zilean"
+  ],
+  "fearless_draft": {
+    "mode": "hard_fearless",
+    "applies_to": "both_teams",
+    "rule": "Champions picked in Games 1..k cannot be picked again in Game k+1"
+  },
+  "explicit_role_tags": true,
+  "note": "Completely synthetic fixture — no GRID proprietary data. Roles are explicitly tagged for test clarity."
+}
