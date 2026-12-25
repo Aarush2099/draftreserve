@@ -1,0 +1,99 @@
+{
+  "synthetic": true,
+  "series_id": "synthetic-rosters-01",
+  "event": "Synthetic Fearless Draft Game 5 Prep Demo",
+  "mode": "hard_fearless",
+  "sample_size": 3,
+  "our_team": "Team Alpha",
+  "opp_team": "Team Bravo",
+  "completed_games": [
+    {
+      "game_number": 1,
+      "winner": "Team Bravo",
+      "picks": ["Gwen", "Xin Zhao", "Taliyah", "Jhin", "Nautilus", "Aatrox", "Vi", "Akali", "Aphelios", "Rell"],
+      "bans": ["Yone", "Azir", "Kalista", "Ryze", "Poppy", "K'Sante", "Rumble", "Skarner", "Varus", "Bard"]
+    },
+    {
+      "game_number": 2,
+      "winner": "Team Alpha",
+      "picks": ["Renekton", "Sejuani", "Syndra", "Ezreal", "Lulu", "Ornn", "Viego", "Azir", "Kai'Sa", "Thresh"],
+      "bans": ["Gwen", "Xin Zhao", "Taliyah", "Jhin", "Nautilus", "Aatrox", "Vi", "Akali", "Aphelios", "Rell"]
+    },
+    {
+      "game_number": 3,
+      "winner": "Team Bravo",
+      "picks": ["Gnar", "Amumu", "Orianna", "Xayah", "Rakan", "Maokai", "LeBlanc", "Lucian", "Braum", "Poppy"],
+      "bans": ["Renekton", "Sejuani", "Syndra", "Ezreal", "Lulu", "Ornn", "Viego", "Azir", "Kai'Sa", "Thresh"]
+    }
+  ],
+  "our_roster": {
+    "AlphaTop": {
+      "role": "TOP",
+      "champions": ["Gwen", "Aatrox", "Renekton", "Ornn", "Gnar", "Sion", "K'Sante", "Rumble", "Jayce", "Camille"]
+    },
+    "AlphaJungle": {
+      "role": "JUNGLE",
+      "champions": ["Xin Zhao", "Vi", "Sejuani", "Viego", "Amumu", "Skarner", "Lee Sin", "Wukong", "Jarvan IV", "Lillia"]
+    },
+    "AlphaMid": {
+      "role": "MID",
+      "champions": ["Taliyah", "Akali", "Syndra", "Azir", "Orianna", "Jayce", "Yone", "Ahri", "Viktor", "Zoe"]
+    },
+    "AlphaBot": {
+      "role": "BOT",
+      "champions": ["Jhin", "Aphelios", "Ezreal", "Kai'Sa", "Xayah", "Varus", "Caitlyn", "Ashe", "Corki", "Jinx", "Sivir", "Zeri", "Miss Fortune"]
+    },
+    "AlphaSupport": {
+      "role": "SUPPORT",
+      "champions": ["Nautilus", "Rell", "Lulu", "Thresh", "Rakan", "Braum", "Alistar", "Leona", "Nami", "Karma", "Renata Glasc"]
+    }
+  },
+  "opp_roster": {
+    "BravoTop": {
+      "role": "TOP",
+      "champions": ["Aatrox", "Ornn", "Gnar", "Renekton", "Cho'Gath", "Ambessa", "Jax", "Malphite", "Yorick"]
+    },
+    "BravoJungle": {
+      "role": "JUNGLE",
+      "champions": ["Vi", "Viego", "Maokai", "Sejuani", "Lee Sin", "Wukong", "Trundle", "Pantheon", "Nocturne"]
+    },
+    "BravoMid": {
+      "role": "MID",
+      "champions": ["Akali", "Azir", "LeBlanc", "Orianna", "Zilean", "Ryze", "Aurora", "Galio", "Sylas"]
+    },
+    "BravoBot": {
+      "role": "BOT",
+      "champions": ["Aphelios", "Kai'Sa", "Lucian", "Xayah", "Kalista", "Sivir", "Jinx", "Zeri", "Smolder"]
+    },
+    "BravoSupport": {
+      "role": "SUPPORT",
+      "champions": ["Rell", "Thresh", "Braum", "Poppy", "Bard", "Seraphine", "Yuumi", "Nami", "Pyke"]
+    }
+  },
+  "opp_ban_assumptions": ["Varus", "Caitlyn", "Zeri", "Miss Fortune"],
+  "our_g5_ban_assumptions": ["Ambessa", "Ryze"],
+  "candidate_branches": [
+    {
+      "branch_id": "Branch A",
+      "label": "Preserve Game 5 Reserve",
+      "our_picks": ["Sion", "Skarner", "Ahri", "Miss Fortune", "Nami"],
+      "opp_picks": ["Cho'Gath", "Lee Sin", "Zilean", "Kalista", "Bard"],
+      "planned_bans": ["Aurora", "Smolder"]
+    },
+    {
+      "branch_id": "Branch B",
+      "label": "Balanced Flex Trade (Burn Jayce Flex)",
+      "our_picks": ["Camille", "Skarner", "Jayce", "Miss Fortune", "Nami"],
+      "opp_picks": ["Cho'Gath", "Lee Sin", "Zilean", "Kalista", "Bard"],
+      "planned_bans": ["Aurora", "Smolder"]
+    },
+    {
+      "branch_id": "Branch C",
+      "label": "Burn Bottleneck Pool Early",
+      "our_picks": ["Rumble", "Lee Sin", "Yone", "Corki", "Alistar"],
+      "opp_picks": ["Cho'Gath", "Wukong", "Zilean", "Sivir", "Bard"],
+      "planned_bans": ["Aurora", "Smolder"]
+    }
+  ],
+  "note": "Completely synthetic roster and draft fixture — zero GRID proprietary data."
+}
