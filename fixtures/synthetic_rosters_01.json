@@ -70,7 +70,7 @@
       "champions": ["Rell", "Thresh", "Braum", "Poppy", "Bard", "Seraphine", "Yuumi", "Nami", "Pyke"]
     }
   },
-  "opp_ban_assumptions": ["Varus", "Caitlyn", "Zeri", "Miss Fortune"],
+  "opp_ban_assumptions": ["Varus", "Caitlyn", "Zeri", "Ashe"],
   "our_g5_ban_assumptions": ["Ambessa", "Ryze"],
   "candidate_branches": [
     {

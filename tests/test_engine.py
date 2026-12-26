@@ -105,13 +105,23 @@ class TestRoleSolver(unittest.TestCase):
         # Valid (TOP, MID) pairs: (Jayce, Ahri), (Rumble, Jayce), (Rumble, Ahri) -> 3
         self.assertEqual(before["reserve_score"], 3)
         self.assertEqual(before["flex_overlap_champions"], {"Jayce": ["MID", "TOP"]})
+        sample_before = before["sample_assignment"]
+        self.assertEqual(set(sample_before.keys()), {"TOP", "JUNGLE", "MID", "BOT", "SUPPORT"})
+        self.assertEqual(len({v["champion"] for v in sample_before.values()}), 5)
 
         # Taking Jayce for MID consumes it -> TOP drops to 1 champ ("Rumble")
-        after = solve_team_assignments(roster, consumed_champions=["Jayce"])
+        consumed = ["Jayce"]
+        bans = ["Zed"]
+        after = solve_team_assignments(roster, consumed_champions=consumed, assumed_bans=bans)
         self.assertTrue(after["feasible"])
         self.assertEqual(after["reserve_depth_by_role"]["TOP"], 1)
         self.assertEqual(after["remaining_by_role"]["TOP"], ["Rumble"])
         self.assertEqual(after["reserve_score"], 1)
+        sample_after = after["sample_assignment"]
+        self.assertEqual(set(sample_after.keys()), {"TOP", "JUNGLE", "MID", "BOT", "SUPPORT"})
+        assigned_champs = {v["champion"] for v in sample_after.values()}
+        self.assertEqual(len(assigned_champs), 5)
+        self.assertTrue(assigned_champs.isdisjoint(set(consumed) | set(bans)))
 
     def test_bipartite_pool_exhaustion_detects_infeasible_game5(self) -> None:
         # Both TOP and MID only have "Jayce" left -> cannot fill 2 distinct roles with 1 champ!
@@ -125,7 +135,14 @@ class TestRoleSolver(unittest.TestCase):
         res = solve_team_assignments(roster, consumed_champions=["Gwen", "Azir"])
         self.assertFalse(res["feasible"])
         self.assertEqual(res["reserve_score"], 0)
-        self.assertTrue(any(a["severity"] == "CRITICAL" for a in res["bottleneck_alerts"]))
+        self.assertTrue(
+            any(
+                "bipartite pool exhaustion" in a["message"].lower()
+                and "5 distinct roles" in a["message"].lower()
+                for a in res["bottleneck_alerts"]
+            ),
+            f"Expected specific bipartite flex contention alert, got: {res['bottleneck_alerts']}",
+        )
 
     def test_zero_comfort_picks_after_bans_is_infeasible(self) -> None:
         roster = {
@@ -195,6 +212,37 @@ class TestBranchComparisonAndCoachCard(unittest.TestCase):
         parsed = json.loads(raw_json)
         self.assertEqual(parsed["recommended_branch_id"], "Branch A")
         self.assertEqual(parsed["provenance"], "synthetic_fixture")
+
+    def test_redundant_game5_ban_on_consumed_champion_is_filtered(self) -> None:
+        """Assumed Game 5 bans matching prior or branch picks must be ignored and logged."""
+        state = FearlessSeriesState.from_completed_games(
+            series_id=self.data["series_id"],
+            games=self.data["completed_games"],
+            teams=(self.data["our_team"], self.data["opp_team"]),
+        )
+        # "Gwen" was consumed in Game 1; "Miss Fortune" is picked in Branch A (Game 4).
+        # Only "Varus" and "Caitlyn" should survive as effective Game 5 bans.
+        comp = compare_draft_branches(
+            series_state=state,
+            our_roster=self.data["our_roster"],
+            opp_roster=self.data["opp_roster"],
+            candidate_branches=[self.data["candidate_branches"][0]],
+            opp_ban_assumptions=["Gwen", "Miss Fortune", "Varus", "Caitlyn"],
+            our_g5_ban_assumptions=["Aatrox", "Ambessa"],
+            provenance="synthetic_fixture",
+            sample_size=self.data["sample_size"],
+            our_team_name=self.data["our_team"],
+            opp_team_name=self.data["opp_team"],
+        )
+        branch = comp["branches"][0]
+        self.assertEqual(branch["redundant_bans_ignored"], ["Gwen", "Miss Fortune"])
+        self.assertEqual(branch["game5_opp_bans_effective"], ["Varus", "Caitlyn"])
+        self.assertEqual(branch["redundant_our_g5_bans_ignored"], ["Aatrox"])
+        self.assertEqual(branch["game5_our_bans_effective"], ["Ambessa"])
+
+        md = export_coach_card_markdown(comp)
+        self.assertIn("**[INFO]** Ignored redundant Game 5 opponent ban(s)", md)
+        self.assertIn("Gwen, Miss Fortune", md)
 
 
 if __name__ == "__main__":

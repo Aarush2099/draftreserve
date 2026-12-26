@@ -1,0 +1,93 @@
+{
+  "synthetic": true,
+  "series_id": "synthetic-rosters-02",
+  "event": "Synthetic Jungle/Support Flex-Pinch Scenario (G3 → G5)",
+  "mode": "hard_fearless",
+  "sample_size": 2,
+  "our_team": "Cloud Synthetic",
+  "opp_team": "Rival Synthetic",
+  "completed_games": [
+    {
+      "game_number": 1,
+      "winner": "Cloud Synthetic",
+      "picks": ["K'Sante", "Vi", "Azir", "Varus", "Rell", "Rumble", "Xin Zhao", "Taliyah", "Jhin", "Nautilus"],
+      "bans": ["Poppy", "Maokai", "Skarner", "Ahri", "Kalista", "Gwen", "Sejuani", "Orianna", "Kai'Sa", "Alistar"]
+    },
+    {
+      "game_number": 2,
+      "winner": "Rival Synthetic",
+      "picks": ["Gnar", "Viego", "Ahri", "Ezreal", "Leona", "Ornn", "Lee Sin", "Syndra", "Xayah", "Rakan"],
+      "bans": ["Poppy", "Maokai", "Yone", "Jayce", "Corki", "Aatrox", "Wukong", "Viktor", "Ashe", "Braum"]
+    }
+  ],
+  "our_roster": {
+    "SynTop": {
+      "role": "TOP",
+      "champions": ["K'Sante", "Rumble", "Gnar", "Ornn", "Aatrox", "Sion", "Renekton", "Jax", "Camille"]
+    },
+    "SynJungle": {
+      "role": "JUNGLE",
+      "champions": ["Vi", "Viego", "Xin Zhao", "Lee Sin", "Poppy", "Maokai", "Sejuani", "Skarner", "Jarvan IV", "Wukong"]
+    },
+    "SynMid": {
+      "role": "MID",
+      "champions": ["Azir", "Ahri", "Taliyah", "Syndra", "Orianna", "Viktor", "Ryze", "Aurora", "Zoe"]
+    },
+    "SynBot": {
+      "role": "BOT",
+      "champions": ["Varus", "Ezreal", "Jhin", "Xayah", "Kai'Sa", "Aphelios", "Caitlyn", "Jinx", "Lucian"]
+    },
+    "SynSupport": {
+      "role": "SUPPORT",
+      "champions": ["Rell", "Leona", "Nautilus", "Rakan", "Poppy", "Maokai", "Braum", "Alistar", "Lulu", "Thresh"]
+    }
+  },
+  "opp_roster": {
+    "OppTop": {
+      "role": "TOP",
+      "champions": ["Rumble", "Ornn", "K'Sante", "Gnar", "Ambessa", "Cho'Gath", "Gwen", "Malphite", "Yorick"]
+    },
+    "OppJungle": {
+      "role": "JUNGLE",
+      "champions": ["Xin Zhao", "Lee Sin", "Vi", "Viego", "Skarner", "Trundle", "Lillia", "Nocturne", "Pantheon"]
+    },
+    "OppMid": {
+      "role": "MID",
+      "champions": ["Taliyah", "Syndra", "Azir", "Ahri", "Yone", "Akali", "Galio", "LeBlanc", "Sylas"]
+    },
+    "OppBot": {
+      "role": "BOT",
+      "champions": ["Jhin", "Xayah", "Varus", "Ezreal", "Kalista", "Corki", "Sivir", "Zeri", "Ashe"]
+    },
+    "OppSupport": {
+      "role": "SUPPORT",
+      "champions": ["Nautilus", "Rakan", "Rell", "Leona", "Bard", "Renata Glasc", "Karma", "Nami", "Pyke"]
+    }
+  },
+  "opp_ban_assumptions": ["Sejuani", "Jarvan IV", "Alistar", "Braum"],
+  "our_g5_ban_assumptions": ["Ambessa", "Kalista", "Bard"],
+  "candidate_branches": [
+    {
+      "branch_id": "Branch A",
+      "label": "Hold Poppy & Maokai Flexes",
+      "our_picks": ["Sion", "Wukong", "Orianna", "Aphelios", "Lulu"],
+      "opp_picks": ["Cho'Gath", "Trundle", "Akali", "Corki", "Karma"],
+      "planned_bans": ["Skarner", "Renata Glasc"]
+    },
+    {
+      "branch_id": "Branch B",
+      "label": "Spend Poppy on Support",
+      "our_picks": ["Sion", "Wukong", "Orianna", "Aphelios", "Poppy"],
+      "opp_picks": ["Cho'Gath", "Trundle", "Akali", "Corki", "Karma"],
+      "planned_bans": ["Skarner", "Renata Glasc"]
+    },
+    {
+      "branch_id": "Branch C",
+      "label": "Burn Both Jg/Sup Flexes + Lose Skarner",
+      "our_picks": ["Renekton", "Maokai", "Viktor", "Caitlyn", "Poppy"],
+      "opp_picks": ["Cho'Gath", "Skarner", "Akali", "Corki", "Thresh"],
+      "planned_bans": ["Trundle", "Renata Glasc"]
+    }
+  ],
+  "note": "Completely synthetic Jungle/Support flex-pinch fixture — zero GRID proprietary data."
+}

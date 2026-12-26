@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DraftReserve — Fearless Draft Preparation Desk</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. Header & Provenance Banner -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">DR</div>
+        <div>
+          <h1>DraftReserve <span class="subtitle">Fearless Draft Preparation Desk</span></h1>
+          <div class="badges">
+            <span class="badge badge-synthetic">Synthetic Fixture Mode (No Proprietary GRID Data)</span>
+            <span class="badge badge-rules">Hard Fearless · Bo5 Both Teams</span>
+            <span class="badge badge-integrity" id="provenanceBadge">n=— · Exact Legal Pool Depth</span>
+          </div>
+        </div>
+      </div>
+      <div class="controls-right">
+        <label class="field-label" for="scenarioSelect">Scenario</label>
+        <select id="scenarioSelect" class="select-input"></select>
+        <button id="openCoachCardBtn" class="btn btn-primary" type="button">Coach Card</button>
+      </div>
+    </header>
+
+    <!-- 2. Series Timeline Bar (Games 1–k Locked) -->
+    <section class="panel timeline-panel">
+      <div class="panel-header">
+        <span class="panel-title" id="matchupTitle">Loading scenario…</span>
+        <span class="counter-pill" id="lockedCountPill">0 locked</span>
+      </div>
+      <div id="timelineGames" class="timeline-games"></div>
+    </section>
+
+    <!-- 3. Editable Opponent Game 5 Ban Assumptions -->
+    <section class="panel bans-panel">
+      <div class="panel-header">
+        <div>
+          <span class="panel-title">Assumed Opponent Game 5 Bans</span>
+          <span class="helper-text">Toggle champions to recompute reserve scores &amp; bottleneck alerts live</span>
+        </div>
+        <div class="ban-actions">
+          <span class="counter-pill ban-pill" id="banCountPill">0 selected</span>
+          <button id="resetBansBtn" class="btn btn-ghost btn-sm" type="button">Reset Default Bans</button>
+          <button id="clearBansBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+        </div>
+      </div>
+      <div id="banChips" class="chip-grid"></div>
+    </section>
+
+    <!-- 4. Side-by-Side Branch Comparison Cards -->
+    <section id="branchesGrid" class="branches-grid"></section>
+
+    <!-- 5. Offline Coach Card Preview Drawer -->
+    <aside id="coachDrawer" class="drawer hidden" aria-hidden="true">
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+      <div class="drawer-content">
+        <div class="drawer-header">
+          <div>
+            <h2>Offline Coach Card</h2>
+            <p class="helper-text">Printable 1-page plan · zero causal win probabilities</p>
+          </div>
+          <div class="drawer-actions">
+            <button id="downloadMdBtn" class="btn btn-primary btn-sm" type="button">Download .md</button>
+            <button id="downloadJsonBtn" class="btn btn-secondary btn-sm" type="button">Download .json</button>
+            <button id="closeDrawerBtn" class="btn btn-ghost btn-sm" type="button">Close</button>
+          </div>
+        </div>
+        <pre id="coachCardPreview" class="code-preview">Loading…</pre>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -95,17 +95,25 @@ def compare_draft_branches(
                 legality_errors.append(str(exc))
 
         consumed_now = sorted(set(our_picks) | set(opp_picks))
-        total_consumed_g5 = sorted(sim.consumed_including_current())
+        total_consumed_g5_set = sim.consumed_including_current()
+        total_consumed_g5 = sorted(total_consumed_g5_set)
+
+        # Under Hard Fearless, champions already consumed in Games 1..k or picked
+        # in this candidate branch cannot be legally banned again in Game 5.
+        redundant_opp_bans = sorted({b for b in g5_opp_bans if b in total_consumed_g5_set})
+        effective_opp_bans = [b for b in g5_opp_bans if b not in total_consumed_g5_set]
+        redundant_our_g5_bans = sorted({b for b in g5_our_bans if b in total_consumed_g5_set})
+        effective_our_g5_bans = [b for b in g5_our_bans if b not in total_consumed_g5_set]
 
         our_eval = solve_team_assignments(
             our_roster,
             consumed_champions=total_consumed_g5,
-            assumed_bans=g5_opp_bans,
+            assumed_bans=effective_opp_bans,
         )
         opp_eval = solve_team_assignments(
             opp_roster,
             consumed_champions=total_consumed_g5,
-            assumed_bans=g5_our_bans,
+            assumed_bans=effective_our_g5_bans,
         )
 
         our_score = int(our_eval["reserve_score"])
@@ -127,7 +135,11 @@ def compare_draft_branches(
                 "champions_consumed_now": consumed_now,
                 "total_consumed_entering_game5": len(total_consumed_g5),
                 "game5_opp_bans_assumed": g5_opp_bans,
+                "game5_opp_bans_effective": effective_opp_bans,
                 "game5_our_bans_assumed": g5_our_bans,
+                "game5_our_bans_effective": effective_our_g5_bans,
+                "redundant_bans_ignored": redundant_opp_bans,
+                "redundant_our_g5_bans_ignored": redundant_our_g5_bans,
                 "game5_feasible": bool(our_eval["feasible"]),
                 "opp_game5_feasible": bool(opp_eval["feasible"]),
                 "our_reserve_score": our_score,
@@ -260,6 +272,16 @@ def export_coach_card_markdown(comparison: Mapping[str, object]) -> str:
         if b["legality_errors"]:
             for err in b["legality_errors"]:
                 lines.append(f"- **[ILLEGAL]** {err}")
+        redundant = b.get("redundant_bans_ignored") or []
+        if redundant:
+            lines.append(
+                f"- **[INFO]** Ignored redundant Game 5 opponent ban(s) already consumed under Hard Fearless: {', '.join(redundant)}"
+            )
+        redundant_our = b.get("redundant_our_g5_bans_ignored") or []
+        if redundant_our:
+            lines.append(
+                f"- **[INFO]** Ignored redundant Game 5 target ban(s) already consumed under Hard Fearless: {', '.join(redundant_our)}"
+            )
         if b["bottleneck_alerts"]:
             for alert in b["bottleneck_alerts"]:
                 lines.append(f"- **[{alert['severity']}]** {alert['message']}")
