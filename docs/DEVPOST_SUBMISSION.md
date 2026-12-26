@@ -12,7 +12,7 @@ Category 2 • League of Legends draft management. After three games, 30 champio
 Python tracks both teams across the series. The solver matches roles to available champions without double-counting flex picks within a lineup. Reserve counts valid assignments, and delta subtracts the opponent's reserve. Color, text alerts and per-role lists show why the score changed. A coach can challenge a ban assumption before sharing an offline plan.
 
 ## JetBrains Tooling & AI Workflow
-On December 26, 2026 the initial PyCharm run was inconclusive. The follow-up native PyCharm 2026.3.2 run passed 24/24 in 228 ms on Python 3.15.3. JetBrains AI spotted a gap in the flex test. Correct counts could conceal an invalid sample_assignment. The strengthened tests/test_engine.py checks five role keys and five distinct champions before and after consuming Jayce, then excludes banned and spent champions. The expanded command-line suite passed 32/32. The session did not establish Junie identity.
+On December 26, 2026 the initial PyCharm run was inconclusive. The follow-up native PyCharm 2026.3.2 run passed 24/24 in 228 ms on Python 3.15.3. JetBrains AI Assistant spotted a gap in the flex test. Correct counts could conceal an invalid sample_assignment. The strengthened tests/test_engine.py checks five role keys and five distinct champions before and after consuming Jayce, then excludes banned and spent champions. The expanded command-line suite passed 32/32.
 
 ## Methodology & Data Ethics
 The recorded 728-series evaluation used 509 history and 219 future series with history.timestamp < target.timestamp. Across 728 series, 287 held-out Games 2–5 contributed to pick recall. DraftReserve returned 100.00% legal top-five recommendations at 1.23 ms median versus 62.23% legality for unfiltered Greedy. Fearless-filtered Global Recent-Frequency also reached 100.00%. Player-conditioned Recall@5 was 13.62% versus global 13.28%, a gain of 0.34 percentage points.
@@ -29,6 +29,9 @@ Evaluate how often coaches change their Game 4 plan after seeing the bottleneck.
 
 ## Built With
 Python, unittest, PyCharm, JetBrains AI, JavaScript, HTML, CSS, Docker, Render
+
+## Testing note
+Live synthetic demo is hosted on Render's free tier; initial wake-up after inactivity can take around 50 seconds or more.
 
 ## Links
 [Live desk](https://draftreserve.onrender.com/) · [MIT source](https://github.com/Aarush2099/draftreserve) · [Workflow](https://github.com/Aarush2099/draftreserve/blob/main/docs/JETBRAINS_WORKFLOW.md) · [Methodology](https://github.com/Aarush2099/draftreserve/blob/main/docs/chronological_eval_report.md)
