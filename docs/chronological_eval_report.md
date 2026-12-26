@@ -22,6 +22,12 @@
 | Greedy Single-Game (No Fearless filter) | 62.23% | 8.26% | 17.18% | 99.45% | 6.25% | 0.16 ms | 0.27 ms |
 | **DraftReserve Fearless Lookahead** | 100.00% | 13.62% | 24.74% | 98.72% | 7.42% | 1.23 ms | 2.22 ms |
 
+## Comfort now or flexibility later?
+
+Across 728 series, 287 held-out Games 2–5 contributed to pick recall. DraftReserve returned 100.00% legal top-five recommendations at 1.23 ms median versus 62.23% legality for unfiltered Greedy. Fearless-filtered Global Recent-Frequency also reached 100.00%. Player-conditioned Recall@5 was 13.62% versus global 13.28%, a gain of 0.34 percentage points.
+
+Strict five-role feasibility after committing the top three fell to 98.72% versus global 99.09% across 548 eligible team-games. A familiar pick in Game 3 or 4 can use up a player's last flexible option, while a popular pick outside that pool can leave it intact for Game 5. This is a plausible explanation for the trade-off. The observational comparison establishes neither the cause nor an effect on wins.
+
 ## Key Takeaways & Limitations
 
 - **Hard Fearless legality & latency:** DraftReserve achieves **100.00%** legal-move rate (matching Fearless-filtered Global Frequency at 100.00%, vs **62.23%** for Greedy Single-Game without lookahead) at **1.23 ms** median latency per game (sub-5ms real-time coaching budget).

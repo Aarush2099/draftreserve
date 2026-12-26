@@ -1,5 +1,25 @@
 # DraftReserve
 
+**[Open the Coach Preparation Desk](https://draftreserve.onrender.com/)** · [Screenshots](docs/screenshots/) · [Recording guide](docs/DEMO_SCRIPT.md)
+
+Compare three Game 4 plans under Hard Fearless. Toggle **Sivir** in the first scenario, then reset the default bans and open **Coach Card**. Render Free may take 50 seconds or more to wake. The Docker image uses the two synthetic roster files only. The Python quickstart below also works from a fresh clone.
+
+
+## Try the synthetic coaching desk
+
+```bash
+python -m unittest discover -s tests -v
+python -m src.web.server --port 8080
+```
+
+Open http://127.0.0.1:8080 in a browser. Python standard library only. The public desk loads synthetic rosters exclusively. Licensed GRID inputs stay outside this repository and deployment.
+
+[PyCharm 2026.3.2 and JetBrains AI review](docs/JETBRAINS_WORKFLOW.md) · [Feasibility](docs/feasibility_report.md) · [Chronological evaluation](docs/chronological_eval_report.md)
+
+Across 728 series, 287 held-out Games 2–5 contributed to pick recall. DraftReserve returned 100.00% legal top-five recommendations at 1.23 ms median versus 62.23% legality for unfiltered Greedy. Fearless-filtered Global Recent-Frequency also reached 100.00%. Player-conditioned Recall@5 was 13.62% versus global 13.28%, a gain of 0.34 percentage points.
+
+Strict five-role feasibility after committing the top three fell to 98.72% versus global 99.09% across 548 eligible team-games. A familiar pick in Game 3 or 4 can use up a player's last flexible option, while a popular pick outside that pool can leave it intact for Game 5. This is a plausible explanation for the trade-off. The observational comparison establishes neither the cause nor an effect on wins.
+
 Fearless Draft preparation desk for League of Legends coaches (Sky's The Limit 2026 — Cloud9 × JetBrains Hackathon).
 
 This repository contains **only original code and synthetic fixtures**. No proprietary GRID or Riot match data is included or committed here.
