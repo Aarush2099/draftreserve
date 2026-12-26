@@ -1,4 +1,4 @@
-# DraftReserve — Aggregate-Only Local Feasibility Report
+# Pinch — Aggregate-Only Local Feasibility Report
 
 > Strictly sanitized aggregate statistics computed locally from sibling `../grid-data`.
 > Contains **zero** raw match payloads, **zero** team/player names, **zero** match IDs, and **zero** PII.

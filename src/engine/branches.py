@@ -211,7 +211,7 @@ def export_coach_card_markdown(comparison: Mapping[str, object]) -> str:
     opp_bans = ", ".join(comparison.get("opp_ban_assumptions", ())) or "None"  # type: ignore[arg-type]
 
     lines: list[str] = [
-        f"# DraftReserve Coach Card — {comparison.get('our_team')} vs {comparison.get('opp_team')}",
+        f"# Pinch Coach Card — {comparison.get('our_team')} vs {comparison.get('opp_team')}",
         "",
         f"- **Series:** `{comparison.get('series_id')}` | **Mode:** `{comparison.get('mode')}` (Hard Fearless, both teams)",
         f"- **Decision Point:** Game {comparison.get('decision_game')} (after {comparison.get('completed_games_count')} completed games, {comparison.get('consumed_before_branch')} champions globally locked)",
@@ -290,7 +290,7 @@ def export_coach_card_markdown(comparison: Mapping[str, object]) -> str:
         lines.append("")
 
     lines.append("---")
-    lines.append("*Generated offline by DraftReserve (`src/engine/branches.py`). Verify final bans against tournament patch notes.*")
+    lines.append("*Generated offline by Pinch (`src/engine/branches.py`). Verify final bans against tournament patch notes.*")
     return "\n".join(lines).strip() + "\n"
 
 

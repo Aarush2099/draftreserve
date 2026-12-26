@@ -203,7 +203,7 @@ class TestBranchComparisonAndCoachCard(unittest.TestCase):
 
         # Verify Coach Card Markdown + JSON export
         md = export_coach_card_markdown(comp)
-        self.assertIn("# DraftReserve Coach Card", md)
+        self.assertIn("# Pinch Coach Card", md)
         self.assertIn("Branch A", md)
         self.assertIn("n=3", md)
         self.assertNotIn("win probability:", md.lower())

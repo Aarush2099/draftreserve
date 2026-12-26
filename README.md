@@ -1,8 +1,10 @@
-# DraftReserve
+# Pinch
+
+*Draft Games 1–4 without stranding Game 5.*
 
 **[Open the Coach Preparation Desk](https://draftreserve.onrender.com/)** · [Screenshots](docs/screenshots/) · [Recording guide](docs/DEMO_SCRIPT.md)
 
-Compare three Game 4 plans under Hard Fearless. Toggle **Sivir** in the first scenario, then reset the default bans and open **Coach Card**. Render Free may take 50 seconds or more to wake. The Docker image uses the two synthetic roster files only. The Python quickstart below also works from a fresh clone.
+Compare three Game 4 plans under Hard Fearless. Toggle **Sivir** in the first scenario, then reset the default bans and open **Preview Coach Card**. Render Free may take 50 seconds or more to wake. The Docker image uses the two synthetic roster files only. The Python quickstart below also works from a fresh clone.
 
 
 ## Try the synthetic coaching desk
@@ -16,7 +18,7 @@ Open http://127.0.0.1:8080 in a browser. Python standard library only. The publi
 
 [PyCharm 2026.3.2 and JetBrains AI review](docs/JETBRAINS_WORKFLOW.md) · [Feasibility](docs/feasibility_report.md) · [Chronological evaluation](docs/chronological_eval_report.md)
 
-Across 728 series, 287 held-out Games 2–5 contributed to pick recall. DraftReserve returned 100.00% legal top-five recommendations at 1.23 ms median versus 62.23% legality for unfiltered Greedy. Fearless-filtered Global Recent-Frequency also reached 100.00%. Player-conditioned Recall@5 was 13.62% versus global 13.28%, a gain of 0.34 percentage points.
+Across 728 series, 287 held-out Games 2–5 contributed to pick recall. Pinch returned 100.00% legal top-five recommendations at 1.23 ms median versus 62.23% legality for unfiltered Greedy. Fearless-filtered Global Recent-Frequency also reached 100.00%. Player-conditioned Recall@5 was 13.62% versus global 13.28%, a gain of 0.34 percentage points.
 
 Strict five-role feasibility after committing the top three fell to 98.72% versus global 99.09% across 548 eligible team-games. A familiar pick in Game 3 or 4 can use up a player's last flexible option, while a popular pick outside that pool can leave it intact for Game 5. This is a plausible explanation for the trade-off. The observational comparison establishes neither the cause nor an effect on wins.
 
@@ -87,5 +89,7 @@ python scripts/run_chronological_eval.py --data-dir ../grid-data
 Requires Python 3.14+ (`compression.zstd` stdlib) or `pip install zstandard` on Python 3.13 and earlier.
 
 ## License
+
+Self-hosted Barlow Condensed, Inter and JetBrains Mono include their SIL Open Font Licenses under src/web/static/fonts.
 
 Code and synthetic fixtures in this repository are released under the [MIT License](LICENSE). Proprietary hackathon match data is governed separately by the starter repository's `LICENSE.md` and is not redistributed here.

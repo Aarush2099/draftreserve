@@ -1,4 +1,4 @@
-"""Leak-free chronological local evaluation for DraftReserve.
+"""Leak-free chronological local evaluation for Pinch.
 
 Runs locally against sibling `../grid-data` (gracefully exits with instructions
 if absent) and writes STRICTLY AGGREGATE metrics to `docs/chronological_eval_report.md`:
@@ -14,7 +14,7 @@ Protocol:
   * Evaluates on held-out multi-game series (Games 2–5) across:
       1. Recent-Frequency Baseline (global frequency, Fearless-filtered)
       2. Greedy Single-Game Baseline (ignores Hard Fearless carryover)
-      3. DraftReserve Fearless Role-Feasibility Lookahead (player-conditioned comfort
+      3. Pinch Fearless Role-Feasibility Lookahead (player-conditioned comfort
          frequencies + gentle role smoothing + Hard Fearless legality + feasibility guard)
   * Tracks non-saturated coach-relevant metrics using STRICT player-comfort pools
     (NO global/role backfill):
@@ -307,7 +307,7 @@ def evaluate(data_dir: Path) -> str:
                 metrics["greedy_single"]["r5"].append(_recall_at_k(greedy_top10, actual_champs, 5))
                 metrics["greedy_single"]["r10"].append(_recall_at_k(greedy_top10, actual_champs, 10))
 
-                # --- Strategy 3: DraftReserve Fearless Role-Feasibility Lookahead ---
+                # --- Strategy 3: Pinch Fearless Role-Feasibility Lookahead ---
                 # Player-conditioned comfort frequencies + gentle role-level smoothing
                 # + Hard Fearless legality + flex/bottleneck preservation penalty
                 t0 = time.perf_counter()
@@ -431,7 +431,7 @@ def evaluate(data_dir: Path) -> str:
     dr_med = statistics.median(metrics["draftreserve"]["ms"]) if metrics["draftreserve"]["ms"] else 0.0
 
     lines = [
-        "# DraftReserve — Leak-Free Chronological Local Evaluation Report",
+        "# Pinch — Leak-Free Chronological Local Evaluation Report",
         "",
         "> Strictly aggregate benchmark metrics computed locally from sibling `../grid-data`.",
         "> Contains **zero** raw match payloads, **zero** match IDs, **zero** team/player names, and **zero** PII.",
@@ -453,13 +453,13 @@ def evaluate(data_dir: Path) -> str:
         "|---|---:|---:|---:|---:|---:|---:|---:|",
         _row("Recent-Frequency (Global, Fearless-filtered)", metrics["recent_freq"]),
         _row("Greedy Single-Game (No Fearless filter)", metrics["greedy_single"]),
-        _row("**DraftReserve Fearless Lookahead**", metrics["draftreserve"]),
+        _row("**Pinch Fearless Lookahead**", metrics["draftreserve"]),
         "",
         "## Key Takeaways & Limitations",
         "",
-        f"- **Hard Fearless legality & latency:** DraftReserve achieves **{dr_legal:.2f}%** legal-move rate (matching Fearless-filtered Global Frequency at {rf_legal:.2f}%, vs **{gr_legal:.2f}%** for Greedy Single-Game without lookahead) at **{dr_med:.2f} ms** median latency per game (sub-5ms real-time coaching budget).",
+        f"- **Hard Fearless legality & latency:** Pinch achieves **{dr_legal:.2f}%** legal-move rate (matching Fearless-filtered Global Frequency at {rf_legal:.2f}%, vs **{gr_legal:.2f}%** for Greedy Single-Game without lookahead) at **{dr_med:.2f} ms** median latency per game (sub-5ms real-time coaching budget).",
         f"- **Player-conditioned comfort recall:** Conditioning on strictly prior player comfort frequencies with gentle role smoothing yields **{dr_r5:.2f}%** Recall@5 (ceiling `50.00%` for 10 actual picks/game), compared with {rf_r5:.2f}% for Global Recent-Frequency and {gr_r5:.2f}% for Greedy Single-Game.",
-        f"- **Strict comfort feasibility & honest limitations:** Without global backfill, **{(100.0 - base_feas_pct):.2f}%** of entering team-games (`n={n_rosters_with_history:,}`) already lack a full 5-role match on prior observed comfort picks alone, and **{base_pinch_pct:.2f}%** of Games 3–5 team-games (`n={n_late_rosters_with_history:,}`) hit a `<= 2` comfort-pick bottleneck. DraftReserve measures deterministic pool feasibility and observational pick recall only — it makes **no causal win-probability claims**.",
+        f"- **Strict comfort feasibility & honest limitations:** Without global backfill, **{(100.0 - base_feas_pct):.2f}%** of entering team-games (`n={n_rosters_with_history:,}`) already lack a full 5-role match on prior observed comfort picks alone, and **{base_pinch_pct:.2f}%** of Games 3–5 team-games (`n={n_late_rosters_with_history:,}`) hit a `<= 2` comfort-pick bottleneck. Pinch measures deterministic pool feasibility and observational pick recall only — it makes **no causal win-probability claims**.",
         "",
         "## Metric Definitions",
         "",

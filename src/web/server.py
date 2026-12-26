@@ -1,4 +1,4 @@
-"""Zero-dependency HTTP server for the DraftReserve Coach Preparation Desk.
+"""Zero-dependency HTTP server for the Pinch Coach Preparation Desk.
 
 Serves ONLY synthetic fixtures (`fixtures/synthetic_rosters_*.json`) — never reads
 or exposes proprietary GRID data.
@@ -213,7 +213,16 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
             if path == "/":
                 self._send_static("index.html")
                 return
-            if path in ("/styles.css", "/app.js"):
+            if path in (
+                "/styles.css", "/app.js",
+                "/fonts/barlow-condensed-latin-600-normal.woff2",
+                "/fonts/barlow-condensed-latin-700-normal.woff2",
+                "/fonts/barlow-condensed-OFL.txt",
+                "/fonts/inter-latin-wght-normal.woff2",
+                "/fonts/inter-OFL.txt",
+                "/fonts/jetbrains-mono-latin-wght-normal.woff2",
+                "/fonts/jetbrains-mono-OFL.txt",
+            ):
                 self._send_static(path.lstrip("/"))
                 return
             if path == "/api/scenarios":
@@ -310,7 +319,7 @@ def create_server(host: str = "127.0.0.1", port: int = 8080) -> ThreadingHTTPSer
 def main(argv: list[str] | None = None) -> int:
     default_port = int(os.environ.get("PORT", "8080"))
     parser = argparse.ArgumentParser(
-        description="Run DraftReserve Coach Preparation Desk (synthetic data only)."
+        description="Run Pinch Coach Preparation Desk (synthetic data only)."
     )
     parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1; use 0.0.0.0 in containers)")
     parser.add_argument("--port", type=int, default=default_port, help="Bind port (default: $PORT or 8080)")
@@ -318,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
 
     server = create_server(host=args.host, port=args.port)
     actual_host, actual_port = server.server_address[:2]
-    print(f"DraftReserve Coach Preparation Desk running at http://{actual_host}:{actual_port}")
+    print(f"Pinch Coach Preparation Desk running at http://{actual_host}:{actual_port}")
     print("Mode: Synthetic Fixture Only (Zero proprietary GRID data loaded)")
     try:
         server.serve_forever()

@@ -1,4 +1,6 @@
-# DraftReserve | PyCharm and JetBrains AI
+# Pinch | PyCharm and JetBrains AI Assistant
+
+The recorded sessions took place under the original DraftReserve name. The public brand is now Pinch.
 
 ### 2026-12-26 — Day 2 review (PyCharm 2026.3.2)
 

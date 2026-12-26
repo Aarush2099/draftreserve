@@ -1,16 +1,16 @@
-# DraftReserve | 2:40 human narration
+# Pinch | 2:40 human narration
 
 Warm the live page first. Use synthetic scenario one with default bans. Keep the final cut at or below 2:55. Show only the public project and reviewed evidence.
 
 ### 0:00–0:25 | Show the banner and Games 1–3
-We are drafting Game Four. Under Hard Fearless, every champion picked by either side is gone for the series. Thirty are already locked. Ten more disappear before Game Five. The best pick for this game could spend the only champion two of my players still share. Can we still field five distinct picks in Game Five?
+We are drafting Game Four in Pinch. Under Hard Fearless, every champion picked by either side is gone for the series. Thirty are already locked. Ten more disappear before Game Five. The best pick for this game could spend the only champion two of my players still share. Can we still field five distinct picks in Game Five?
 
 ### 0:25–1:15 | Compare A and C, toggle Sivir
 This entire desk runs on synthetic rosters. With four assumed bans, Branch A preserves five hundred forty possible assignments, a hundred and eight more than our opponent. Branch C is legal too, but leaves three hundred sixty. Look at bottom lane. Just Jinx and Miss Fortune survive there.
 
 Now suppose they ban Sivir as well. Watch Branch A drop to two bottom lane options, Corki and Jinx. The warning turns critical. Find Branch C by name because the ranking moves. It already used Sivir, so counting that ban again would distort our plan. The desk flags it as redundant.
 
-### 1:15–1:45 | Reset Default Bans, open Coach Card and download both formats
+### 1:15–1:45 | Reset Default Bans, open Preview Coach Card and download both formats
 The Markdown brief gives the coach the plan and remaining pools. In the JSON, open sample_composition. Here is one actual solution. Camille, Jarvan Four, Jayce, Corki and Alistar. Jayce can play top or mid, but the solver assigns him only once. We can take this card offline and still explain the decision.
 
 ### 1:45–2:15 | Show the workflow log, flex assertions and aggregate table

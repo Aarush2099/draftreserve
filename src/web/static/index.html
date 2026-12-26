@@ -1,81 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DraftReserve — Fearless Draft Preparation Desk</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pinch — Hard Fearless Prep Desk</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20width%3D%2240%22%20height%3D%2226%22%20viewBox%3D%220%200%2040%2026%22%3E%3Cpath%20fill%3D%22%23334155%22%20d%3D%22M0%2024%206%202h5L5%2024zm7%200L13%202h5l-6%2022zm7%200L20%202h5l-6%2022zm7%200L27%202h5l-6%2022z%22%2F%3E%3Cpath%20fill%3D%22%2338BDF8%22%20d%3D%22M28%2024%2034%202h5l-6%2022z%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/app.js"></script>
 </head>
 <body>
-  <div class="app-shell">
-    <!-- 1. Header & Provenance Banner -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark">DR</div>
-        <div>
-          <h1>DraftReserve <span class="subtitle">Fearless Draft Preparation Desk</span></h1>
-          <div class="badges">
-            <span class="badge badge-synthetic">Synthetic Fixture Mode (No Proprietary GRID Data)</span>
-            <span class="badge badge-rules">Hard Fearless · Bo5 Both Teams</span>
-            <span class="badge badge-integrity" id="provenanceBadge">n=— · Exact Legal Pool Depth</span>
-          </div>
-        </div>
-      </div>
-      <div class="controls-right">
-        <label class="field-label" for="scenarioSelect">Scenario</label>
-        <select id="scenarioSelect" class="select-input"></select>
-        <button id="openCoachCardBtn" class="btn btn-primary" type="button">Coach Card</button>
-      </div>
-    </header>
-
-    <!-- 2. Series Timeline Bar (Games 1–k Locked) -->
-    <section class="panel timeline-panel">
-      <div class="panel-header">
-        <span class="panel-title" id="matchupTitle">Loading scenario…</span>
-        <span class="counter-pill" id="lockedCountPill">0 locked</span>
-      </div>
-      <div id="timelineGames" class="timeline-games"></div>
-    </section>
-
-    <!-- 3. Editable Opponent Game 5 Ban Assumptions -->
-    <section class="panel bans-panel">
-      <div class="panel-header">
-        <div>
-          <span class="panel-title">Assumed Opponent Game 5 Bans</span>
-          <span class="helper-text">Toggle champions to recompute reserve scores &amp; bottleneck alerts live</span>
-        </div>
-        <div class="ban-actions">
-          <span class="counter-pill ban-pill" id="banCountPill">0 selected</span>
-          <button id="resetBansBtn" class="btn btn-ghost btn-sm" type="button">Reset Default Bans</button>
-          <button id="clearBansBtn" class="btn btn-ghost btn-sm" type="button">Clear</button>
-        </div>
-      </div>
-      <div id="banChips" class="chip-grid"></div>
-    </section>
-
-    <!-- 4. Side-by-Side Branch Comparison Cards -->
-    <section id="branchesGrid" class="branches-grid"></section>
-
-    <!-- 5. Offline Coach Card Preview Drawer -->
-    <aside id="coachDrawer" class="drawer hidden" aria-hidden="true">
-      <div class="drawer-backdrop" id="drawerBackdrop"></div>
-      <div class="drawer-content">
-        <div class="drawer-header">
-          <div>
-            <h2>Offline Coach Card</h2>
-            <p class="helper-text">Printable 1-page plan · zero causal win probabilities</p>
-          </div>
-          <div class="drawer-actions">
-            <button id="downloadMdBtn" class="btn btn-primary btn-sm" type="button">Download .md</button>
-            <button id="downloadJsonBtn" class="btn btn-secondary btn-sm" type="button">Download .json</button>
-            <button id="closeDrawerBtn" class="btn btn-ghost btn-sm" type="button">Close</button>
-          </div>
-        </div>
-        <pre id="coachCardPreview" class="code-preview">Loading…</pre>
-      </div>
-    </aside>
+<header><div class="row wrap">
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="40" height="26" viewBox="0 0 40 26"><path fill="#334155" d="M0 24 6 2h5L5 24zm7 0L13 2h5l-6 22zm7 0L20 2h5l-6 22zm7 0L27 2h5l-6 22z"/><path fill="#38BDF8" d="M28 24 34 2h5l-6 22z"/></svg> <h1>Pinch</h1><span class="sub">Hard Fearless Prep Desk</span>
+  <select id="scenarioSelect" aria-label="Synthetic scenario"></select>
+  <span class="badge">Synthetic Fixture Mode · No GRID Data</span>
+</div></header>
+<main class="wrap">
+  <section class="rail panel" aria-label="Series lock rail">
+    <div class="lock"><span class="cap">Series locks</span><strong id="lockedCountPill"></strong></div>
+    <div id="timelineGames"></div>
+  </section>
+  <section class="bans panel" aria-label="Game 5 opponent bans">
+    <div class="row"><h2><em>G5</em> Opponent bans</h2><span class="cap" id="banCountPill"></span>
+      <button id="resetBansBtn">Reset default bans</button><button id="clearBansBtn">Clear</button>
+    </div>
+    <div id="banChips"></div>
+  </section>
+  <div class="row match"><h2 id="matchupTitle">Branch comparison</h2><span id="provenanceBadge" class="cap"></span></div>
+  <section id="branchesGrid" aria-label="Ranked branches" aria-live="polite"></section>
+  <footer class="row"><span>Draft Games 1–4 without stranding Game 5.</span><small>Reserve counts distinct assignments. Delta = ours − theirs.</small>
+    <button class="primary" id="openCoachCardBtn">Preview Coach Card →</button>
+  </footer>
+<details id="workflow" class="panel">
+  <summary>Pinch / JetBrains workflow</summary>
+  <div class="brief">
+    <span class="cap">Engineering record &nbsp; / &nbsp; 26 Dec 2026 &nbsp; / &nbsp; Synthetic fixtures</span>
+    <h2>Five roles. Five distinct champions.</h2>
+    <div class="scores">
+      <div>PyCharm 2026.3.2 · native<strong>24/24</strong></div>
+      <div>Python 3.15.3 · IDE runtime<strong>228 ms</strong></div>
+      <div>Expanded CLI suite<strong>32/32</strong></div>
+    </div>
+    <h3>JetBrains AI Assistant review</h3>
+    <p>Jayce can cover top or mid. The test counted three assignments before taking Jayce and one afterward. It never checked the example lineup itself.</p>
+    <h3>What changed in the test</h3>
+    <p>The test now requires all five role keys and five unique champions in both lineups. After the pick, it also excludes the consumed and banned champions.</p>
+    <a href="https://github.com/Aarush2099/draftreserve/blob/main/docs/JETBRAINS_WORKFLOW.md">Workflow notes ↗</a> &nbsp; / &nbsp;
+    <a href="https://github.com/Aarush2099/draftreserve/blob/main/tests/test_engine.py">Flex test ↗</a>
   </div>
-
-  <script src="/app.js"></script>
+</details>
+</main>
+<dialog id="coachDrawer" aria-labelledby="cardTitle">
+  <div class="row"><h2 id="cardTitle">Pinch / Coach Card</h2>
+    <button id="downloadMdBtn">Download .md</button><button id="downloadJsonBtn">Download .json</button>
+    <button id="closeDrawerBtn">Close</button>
+  </div>
+  <div id="cardWitness"></div>
+  <pre id="coachCardPreview"></pre>
+</dialog>
 </body>
 </html>

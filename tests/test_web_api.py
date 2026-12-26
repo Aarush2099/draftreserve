@@ -49,7 +49,7 @@ class TestWebAPI(unittest.TestCase):
     def test_index_serves_html(self) -> None:
         status, body = self._get("/")
         self.assertEqual(status, 200)
-        self.assertIn("DraftReserve", body)
+        self.assertIn("Pinch", body)
         self.assertIn("Synthetic Fixture Mode", body)
 
     def test_scenarios_lists_both_synthetic_fixtures(self) -> None:
@@ -85,7 +85,7 @@ class TestWebAPI(unittest.TestCase):
         )
         self.assertEqual(status, 200)
         self.assertEqual(data["series_id"], "synthetic-rosters-02")
-        self.assertIn("# DraftReserve Coach Card", data["markdown"])
+        self.assertIn("# Pinch Coach Card", data["markdown"])
         self.assertEqual(data["json"]["provenance"], "synthetic_fixture")
         self.assertEqual(len(data["json"]["branches"]), 3)
 
