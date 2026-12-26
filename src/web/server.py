@@ -3,16 +3,15 @@
 Serves ONLY synthetic fixtures (`fixtures/synthetic_rosters_*.json`) — never reads
 or exposes proprietary GRID data.
 
-Endpoints:
-  * GET  /               -> static dark-mode preparation desk UI
-  * GET  /styles.css     -> stylesheet
-  * GET  /app.js         -> frontend script
-  * GET  /api/scenarios  -> list of available synthetic scenarios + pool metadata
-  * POST /api/compare    -> live recompute branch comparison for chosen scenario & bans
-  * POST /api/coach-card -> export Coach Card Markdown & JSON for chosen scenario & bans
+Security hardening:
+  * Strict `scenario_id` allowlist against loaded synthetic fixture registry
+    (rejects unknown/traversal IDs with HTTP 400; never joins user input to paths)
+  * POST body size cap (64 KB -> HTTP 413)
+  * Strict ban-list validation (list of strings, bounded count & length -> HTTP 400)
+  * Supports `PORT` env var and `--host 0.0.0.0` for container/cloud hosting
 
 Usage:
-    python -m src.web.server --port 8080
+    python -m src.web.server --host 127.0.0.1 --port 8080
 """
 
 from __future__ import annotations
@@ -20,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import os
 import sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -38,6 +38,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 FIXTURES_DIR = REPO_ROOT / "fixtures"
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+MAX_POST_BODY_BYTES = 64 * 1024  # 64 KB
+MAX_BAN_LIST_LEN = 30
+MAX_CHAMP_NAME_LEN = 64
+
 
 def load_synthetic_scenarios(fixtures_dir: Path = FIXTURES_DIR) -> dict[str, dict[str, Any]]:
     """Load all synthetic roster scenario fixtures (`synthetic_rosters_*.json`)."""
@@ -47,8 +51,27 @@ def load_synthetic_scenarios(fixtures_dir: Path = FIXTURES_DIR) -> dict[str, dic
             data = json.load(f)
         if data.get("synthetic") is not True:
             raise ValueError(f"Refusing to load non-synthetic fixture: {path}")
-        scenarios[data["series_id"]] = data
+        scenarios[str(data["series_id"])] = data
     return scenarios
+
+
+def validate_ban_list(raw: Any, field_name: str) -> tuple[list[str] | None, str | None]:
+    """Validate optional ban list from JSON API requests."""
+    if raw is None:
+        return None, None
+    if not isinstance(raw, list):
+        return None, f"{field_name} must be a list of champion names"
+    if len(raw) > MAX_BAN_LIST_LEN:
+        return None, f"{field_name} exceeds maximum length ({MAX_BAN_LIST_LEN})"
+    cleaned: list[str] = []
+    for item in raw:
+        if not isinstance(item, str):
+            return None, f"{field_name} items must be strings"
+        name = item.strip()
+        if not name or len(name) > MAX_CHAMP_NAME_LEN:
+            return None, f"{field_name} contains an invalid champion name"
+        cleaned.append(name)
+    return cleaned, None
 
 
 def build_scenario_summary(data: dict[str, Any]) -> dict[str, Any]:
@@ -66,10 +89,7 @@ def build_scenario_summary(data: dict[str, Any]) -> dict[str, Any]:
         all_branch_picks.update(b.get("our_picks", []))
         all_branch_picks.update(b.get("opp_picks", []))
 
-    # Include unconsumed our-roster champs plus default bans & consumed sample toggle chips
     ban_pool = sorted((all_our_champs - consumed) | set(data.get("opp_ban_assumptions", [])))
-    # Also surface champs picked in candidate branches so users can test redundant-ban filtering live
-    consumed_sample = sorted(consumed)
 
     return {
         "series_id": data["series_id"],
@@ -81,7 +101,7 @@ def build_scenario_summary(data: dict[str, Any]) -> dict[str, Any]:
         "sample_size": data.get("sample_size", len(data.get("completed_games", []))),
         "completed_games": data.get("completed_games", []),
         "consumed_count": len(consumed),
-        "consumed_champions": consumed_sample,
+        "consumed_champions": sorted(consumed),
         "default_opp_bans": list(data.get("opp_ban_assumptions", [])),
         "default_our_g5_bans": list(data.get("our_g5_ban_assumptions", [])),
         "available_ban_targets": ban_pool,
@@ -124,9 +144,10 @@ def evaluate_scenario(
 
 
 def make_handler(scenarios: dict[str, dict[str, Any]]):
+    allowed_ids = frozenset(scenarios.keys())
+
     class DraftReserveHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
-            # Keep server output concise during tests & local demos
             return
 
         def _send_json(self, payload: Any, status: int = HTTPStatus.OK) -> None:
@@ -135,6 +156,7 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
 
@@ -148,23 +170,40 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
             self.send_response(HTTPStatus.OK)
             self.send_header("Content-Type", f"{mime or 'application/octet-stream'}; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
 
-        def _read_json_body(self) -> dict[str, Any]:
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0:
-                return {}
-            raw = self.rfile.read(length).decode("utf-8")
-            parsed = json.loads(raw)
+        def _read_json_body(self) -> tuple[dict[str, Any] | None, tuple[int, str] | None]:
+            raw_len = self.headers.get("Content-Length", "0")
+            try:
+                length = int(raw_len)
+            except ValueError:
+                return None, (HTTPStatus.BAD_REQUEST, "Invalid Content-Length header")
+            if length < 0:
+                return None, (HTTPStatus.BAD_REQUEST, "Invalid negative Content-Length")
+            if length > MAX_POST_BODY_BYTES:
+                return None, (
+                    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                    f"Request body exceeds limit ({MAX_POST_BODY_BYTES} bytes)",
+                )
+            if length == 0:
+                return {}, None
+            raw = self.rfile.read(length)
+            try:
+                parsed = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                return None, (HTTPStatus.BAD_REQUEST, f"Invalid JSON request body: {exc}")
             if not isinstance(parsed, dict):
-                raise ValueError("JSON body must be an object")
-            return parsed
+                return None, (HTTPStatus.BAD_REQUEST, "JSON body must be an object")
+            return parsed, None
 
-        def _resolve_scenario(self, scenario_id: str | None) -> dict[str, Any] | None:
-            if not scenario_id:
-                return next(iter(scenarios.values()), None)
-            return scenarios.get(scenario_id)
+        def _resolve_scenario(self, scenario_id: Any) -> tuple[dict[str, Any] | None, str | None]:
+            if scenario_id is None or scenario_id == "":
+                return next(iter(scenarios.values()), None), None
+            if not isinstance(scenario_id, str) or scenario_id not in allowed_ids:
+                return None, "Invalid or unknown scenario_id"
+            return scenarios[scenario_id], None
 
         def do_GET(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
@@ -186,40 +225,33 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
                     }
                 )
                 return
-            if path == "/api/compare":
+            if path in ("/api/compare", "/api/coach-card"):
                 sid = (qs.get("scenario_id") or [None])[0]
-                scenario = self._resolve_scenario(sid)
-                if not scenario:
-                    self._send_json({"error": f"Unknown scenario_id: {sid}"}, status=HTTPStatus.NOT_FOUND)
+                scenario, err = self._resolve_scenario(sid)
+                if err or not scenario:
+                    self._send_json({"error": err or "Unknown scenario_id"}, status=HTTPStatus.BAD_REQUEST)
                     return
                 raw_bans = (qs.get("opp_bans") or [None])[0]
-                opp_bans = (
+                opp_bans_in = (
                     [b.strip() for b in raw_bans.split(",") if b.strip()]
                     if raw_bans is not None
                     else None
                 )
-                self._send_json(evaluate_scenario(scenario, opp_bans=opp_bans))
-                return
-            if path == "/api/coach-card":
-                sid = (qs.get("scenario_id") or [None])[0]
-                scenario = self._resolve_scenario(sid)
-                if not scenario:
-                    self._send_json({"error": f"Unknown scenario_id: {sid}"}, status=HTTPStatus.NOT_FOUND)
+                opp_bans, ban_err = validate_ban_list(opp_bans_in, "opp_bans")
+                if ban_err:
+                    self._send_json({"error": ban_err}, status=HTTPStatus.BAD_REQUEST)
                     return
-                raw_bans = (qs.get("opp_bans") or [None])[0]
-                opp_bans = (
-                    [b.strip() for b in raw_bans.split(",") if b.strip()]
-                    if raw_bans is not None
-                    else None
-                )
                 comp = evaluate_scenario(scenario, opp_bans=opp_bans)
-                self._send_json(
-                    {
-                        "series_id": comp["series_id"],
-                        "markdown": export_coach_card_markdown(comp),
-                        "json": json.loads(export_coach_card_json(comp)),
-                    }
-                )
+                if path == "/api/compare":
+                    self._send_json(comp)
+                else:
+                    self._send_json(
+                        {
+                            "series_id": comp["series_id"],
+                            "markdown": export_coach_card_markdown(comp),
+                            "json": json.loads(export_coach_card_json(comp)),
+                        }
+                    )
                 return
 
             self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
@@ -228,33 +260,35 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
             parsed = urlparse(self.path)
             path = parsed.path
 
-            try:
-                body = self._read_json_body()
-            except Exception as exc:
-                self._send_json({"error": f"Invalid JSON request body: {exc}"}, status=HTTPStatus.BAD_REQUEST)
+            if path not in ("/api/compare", "/api/coach-card"):
+                self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
                 return
 
-            sid = body.get("scenario_id")
-            scenario = self._resolve_scenario(sid)
-            if not scenario:
-                self._send_json({"error": f"Unknown scenario_id: {sid}"}, status=HTTPStatus.NOT_FOUND)
+            body, body_err = self._read_json_body()
+            if body_err is not None or body is None:
+                status, msg = body_err if body_err else (HTTPStatus.BAD_REQUEST, "Bad request")
+                self._send_json({"error": msg}, status=status)
                 return
 
-            opp_bans = body.get("opp_bans")
-            if opp_bans is not None and not isinstance(opp_bans, list):
-                self._send_json({"error": "opp_bans must be a list of champion names"}, status=HTTPStatus.BAD_REQUEST)
+            scenario, sid_err = self._resolve_scenario(body.get("scenario_id"))
+            if sid_err or not scenario:
+                self._send_json({"error": sid_err or "Unknown scenario_id"}, status=HTTPStatus.BAD_REQUEST)
                 return
-            our_g5_bans = body.get("our_g5_bans")
-            if our_g5_bans is not None and not isinstance(our_g5_bans, list):
-                self._send_json({"error": "our_g5_bans must be a list of champion names"}, status=HTTPStatus.BAD_REQUEST)
+
+            opp_bans, opp_err = validate_ban_list(body.get("opp_bans"), "opp_bans")
+            if opp_err:
+                self._send_json({"error": opp_err}, status=HTTPStatus.BAD_REQUEST)
+                return
+            our_g5_bans, our_err = validate_ban_list(body.get("our_g5_bans"), "our_g5_bans")
+            if our_err:
+                self._send_json({"error": our_err}, status=HTTPStatus.BAD_REQUEST)
                 return
 
             comp = evaluate_scenario(scenario, opp_bans=opp_bans, our_g5_bans=our_g5_bans)
 
             if path == "/api/compare":
                 self._send_json(comp)
-                return
-            if path == "/api/coach-card":
+            else:
                 self._send_json(
                     {
                         "series_id": comp["series_id"],
@@ -262,9 +296,6 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
                         "json": json.loads(export_coach_card_json(comp)),
                     }
                 )
-                return
-
-            self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
 
     return DraftReserveHandler
 
@@ -277,9 +308,12 @@ def create_server(host: str = "127.0.0.1", port: int = 8080) -> ThreadingHTTPSer
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Run DraftReserve Coach Preparation Desk (synthetic data only).")
-    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8080, help="Bind port (default: 8080)")
+    default_port = int(os.environ.get("PORT", "8080"))
+    parser = argparse.ArgumentParser(
+        description="Run DraftReserve Coach Preparation Desk (synthetic data only)."
+    )
+    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1; use 0.0.0.0 in containers)")
+    parser.add_argument("--port", type=int, default=default_port, help="Bind port (default: $PORT or 8080)")
     args = parser.parse_args(argv)
 
     server = create_server(host=args.host, port=args.port)

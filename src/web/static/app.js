@@ -38,7 +38,8 @@ function escapeHtml(text) {
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 async function fetchScenarios() {
@@ -147,7 +148,9 @@ function renderBranches(comp) {
                 .map(
                   (c) =>
                     `<span class="champ-mini ${flexSet.has(c) ? "flex" : ""}" title="${
-                      flexSet.has(c) ? `Flex: ${b.flex_overlap_champions[c].join("/")}` : "Comfort pick"
+                      flexSet.has(c)
+                        ? `Flex: ${escapeHtml((b.flex_overlap_champions[c] || []).join("/"))}`
+                        : "Comfort pick"
                     }">${escapeHtml(c)}</span>`
                 )
                 .join("")

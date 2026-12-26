@@ -89,6 +89,50 @@ class TestWebAPI(unittest.TestCase):
         self.assertEqual(data["json"]["provenance"], "synthetic_fixture")
         self.assertEqual(len(data["json"]["branches"]), 3)
 
+    def test_invalid_and_traversal_scenario_id_returns_400(self) -> None:
+        from urllib.error import HTTPError
+
+        for bad_id in ("../secret", "unknown-id", "../../grid-data/lol/series.csv"):
+            req = Request(
+                f"{self.base_url}/api/compare",
+                data=json.dumps({"scenario_id": bad_id}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with self.assertRaises(HTTPError) as ctx:
+                urlopen(req, timeout=5)
+            self.assertEqual(ctx.exception.code, 400)
+            ctx.exception.close()
+
+    def test_oversized_post_body_returns_413(self) -> None:
+        from urllib.error import HTTPError
+
+        oversized = json.dumps({"scenario_id": "synthetic-rosters-01", "pad": "A" * 70000}).encode("utf-8")
+        req = Request(
+            f"{self.base_url}/api/compare",
+            data=oversized,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as ctx:
+            urlopen(req, timeout=5)
+        self.assertEqual(ctx.exception.code, 413)
+        ctx.exception.close()
+
+    def test_invalid_ban_list_returns_400(self) -> None:
+        from urllib.error import HTTPError
+
+        req = Request(
+            f"{self.base_url}/api/compare",
+            data=json.dumps({"scenario_id": "synthetic-rosters-01", "opp_bans": "Varus"}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with self.assertRaises(HTTPError) as ctx:
+            urlopen(req, timeout=5)
+        self.assertEqual(ctx.exception.code, 400)
+        ctx.exception.close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
