@@ -2,7 +2,7 @@
 
 *Draft Games 1–4 without stranding Game 5.*
 
-**[Open the Coach Preparation Desk](https://draftreserve.onrender.com/)** · [Screenshots](docs/screenshots/) · [Recording guide](docs/DEMO_SCRIPT.md)
+**[Open the Coach Preparation Desk](https://pinch-26c1.onrender.com/)** · [Screenshots](docs/screenshots/) · [Recording guide](docs/DEMO_SCRIPT.md)
 
 Compare three Game 4 plans under Hard Fearless. Toggle **Sivir** in the first scenario, then reset the default bans and open **Preview Coach Card**. Render Free may take 50 seconds or more to wake. The Docker image uses the two synthetic roster files only. The Python quickstart below also works from a fresh clone.
 

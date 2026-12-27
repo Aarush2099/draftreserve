@@ -34,4 +34,4 @@ Python, unittest, PyCharm, JetBrains AI, JavaScript, HTML, CSS, Docker, Render
 Live synthetic demo is hosted on Render's free tier; initial wake-up after inactivity can take around 50 seconds or more.
 
 ## Links
-[Live desk](https://draftreserve.onrender.com/) · [MIT source](https://github.com/Aarush2099/draftreserve) · [Workflow](https://github.com/Aarush2099/draftreserve/blob/main/docs/JETBRAINS_WORKFLOW.md) · [Methodology](https://github.com/Aarush2099/draftreserve/blob/main/docs/chronological_eval_report.md)
+[Live desk](https://pinch-26c1.onrender.com/) · [MIT source](https://github.com/Aarush2099/pinch) · [Workflow](https://github.com/Aarush2099/pinch/blob/main/docs/JETBRAINS_WORKFLOW.md) · [Methodology](https://github.com/Aarush2099/pinch/blob/main/docs/chronological_eval_report.md)

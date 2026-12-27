@@ -1,6 +1,6 @@
 # Pinch | 2:40 human narration
 
-Warm the live page first. Use synthetic scenario one with default bans. Keep the final cut at or below 2:55. Show only the public project and reviewed evidence.
+Warm the [live desk](https://pinch-26c1.onrender.com/) first. Use synthetic scenario one with default bans. Keep the final cut at or below 2:55. Show only the public project and reviewed evidence.
 
 ### 0:00–0:25 | Show the banner and Games 1–3
 We are drafting Game Four in Pinch. Under Hard Fearless, every champion picked by either side is gone for the series. Thirty are already locked. Ten more disappear before Game Five. The best pick for this game could spend the only champion two of my players still share. Can we still field five distinct picks in Game Five?
