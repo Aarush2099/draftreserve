@@ -46,6 +46,32 @@ class TestWebAPI(unittest.TestCase):
         with urlopen(req, timeout=5) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
 
+    def test_counter_endpoint_and_custom(self):
+        body = dict(scenario_id="synthetic-rosters-01", branch_id="Custom",
+                    custom_branch=["Sion", "Skarner", "Ahri", "Miss Fortune", "Nami"])
+        _, result = self._post_json("/api/counter-pinch", body)
+        self.assertEqual(len(result["packages"]), 3)
+        _, comparison = self._post_json("/api/compare", body)
+        self.assertEqual(len(comparison["branches"]), 4)
+        for package in result["packages"]:
+            _, sim = self._post_json("/api/compare", dict(
+                body, our_g5_bans=result["fixed_bans"] + package["bans"]))
+            row = next(b for b in sim["branches"] if b["branch_id"] == "Custom")
+            self.assertEqual(row["opp_reserve_score"], package["after"])
+
+    def test_invalid_draft_and_counter(self):
+        from urllib.error import HTTPError
+        for path, kw in [("compare", dict(custom_branch=["Sion"] * 5)),
+                         ("counter-pinch", dict(scenario_id="../bad")),
+                         ("counter-pinch", dict(max_bans=8)),
+                         ("counter-pinch", dict(branch_id="invalid")),
+                         ("counter-pinch", dict(extra="x" * 65536))]:
+            with self.assertRaises(HTTPError) as caught:
+                self._post_json("/api/" + path, {"scenario_id": "synthetic-rosters-01",
+                                                 "branch_id": "Branch A", **kw})
+            caught.exception.close()
+            self.assertEqual(caught.exception.code, 413 if "extra" in kw else 400)
+
     def test_index_serves_html(self) -> None:
         status, body = self._get("/")
         self.assertEqual(status, 200)
@@ -86,6 +112,7 @@ class TestWebAPI(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(data["series_id"], "synthetic-rosters-02")
         self.assertIn("# Pinch Coach Card", data["markdown"])
+        self.assertIn("Assignment witness", data["markdown"])
         self.assertEqual(data["json"]["provenance"], "synthetic_fixture")
         self.assertEqual(len(data["json"]["branches"]), 3)
 

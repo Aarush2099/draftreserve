@@ -1,263 +1,199 @@
-const state = {
-  scenarios: [],
-  activeScenario: null,
-  selectedBans: new Set(),
-  lastComparison: null,
-  lastCoachCard: null,
-};
-
-const els = {
-  scenarioSelect: document.getElementById("scenarioSelect"),
-  provenanceBadge: document.getElementById("provenanceBadge"),
-  matchupTitle: document.getElementById("matchupTitle"),
-  lockedCountPill: document.getElementById("lockedCountPill"),
-  timelineGames: document.getElementById("timelineGames"),
-  banCountPill: document.getElementById("banCountPill"),
-  banChips: document.getElementById("banChips"),
-  branchesGrid: document.getElementById("branchesGrid"),
-  resetBansBtn: document.getElementById("resetBansBtn"),
-  clearBansBtn: document.getElementById("clearBansBtn"),
-  openCoachCardBtn: document.getElementById("openCoachCardBtn"),
-  coachDrawer: document.getElementById("coachDrawer"),
-  cardWitness: document.getElementById("cardWitness"),
-  closeDrawerBtn: document.getElementById("closeDrawerBtn"),
-  coachCardPreview: document.getElementById("coachCardPreview"),
-  downloadMdBtn: document.getElementById("downloadMdBtn"),
-  downloadJsonBtn: document.getElementById("downloadJsonBtn"),
-};
-
-function severityForDepth(depth) {
-  if (depth === 0) return "EXHAUSTED";
-  if (depth <= 2) return "CRITICAL";
-  if (depth === 3) return "WARNING";
-  return "OK";
+const $=id=>document.getElementById(id)
+const e=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const short=r=>({JUNGLE:'JNG',SUPPORT:'SUP'}[r]||r)
+const signed=n=>n>0?'+'+n:String(n)
+const level=n=>!n?'Exhausted':n<=2?'Critical':n===3?'Warning':'Clear'
+let scenario,bans,active,custom,comparison,tab='ours',version=0,requestId=0
+function error(message=''){
+ $('error').hidden=!message
+ $('error').textContent=message
 }
-
-function escapeHtml(text) {
-  return String(text)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
+function payload(){
+ return {scenario_id:scenario.series_id,opp_bans:[...bans],branch_id:active,...(custom?{custom_branch:custom}:{})}
 }
-
-async function fetchScenarios() {
-  const res = await fetch("/api/scenarios");
-  const data = await res.json();
-  state.scenarios = data.scenarios || [];
-  els.scenarioSelect.innerHTML = state.scenarios
-    .map(
-      (s) =>
-        `<option value="${escapeHtml(s.series_id)}">${escapeHtml(s.event.replace(/^Synthetic /,""))}</option>`
-    )
-    .join("");
-  if (state.scenarios.length > 0) {
-    selectScenario(state.scenarios[0].series_id);
+async function post(route,data=payload()){
+ const res=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const body=await res.json()
+ if(!res.ok)throw Error(body.error)
+ return body
+}
+function init(s){
+ scenario=s
+ active='Branch A'
+ custom=null
+ bans=new Set(s.default_opp_bans)
+ $('locks').textContent=s.consumed_count+' / 50 LOCKED ▾'
+ $('timeline').innerHTML=s.completed_games.map(g=>'<div>G'+g.game_number+' / '+e(g.picks.join(' · '))+'</div>').join('')
+ $('builder').open=false
+ $('builder').hidden=!Object.keys(s.custom_options).length
+ drawPicks()
+ refresh()
+}
+function drawPicks(){
+ const picks=custom||scenario.candidate_branches[0].our_picks
+ $('picks').innerHTML=Object.entries(scenario.custom_options).map(([r,pool],i)=>
+  `<label><small>${short(r)}</small><select>${pool.filter(c=>c===picks[i]||!picks.includes(c)).map(c=>`<option ${c===picks[i]?'selected':''}>${e(c)}</option>`).join('')}</select></label>`).join('')
+}
+$('builder').ontoggle=()=>{
+ if($('builder').open&&!custom){
+  custom=[...scenario.candidate_branches[0].our_picks]
+  active='Custom'
+  refresh()
+ }
+}
+$('picks').onchange=()=>{
+ custom=Array.from($('picks').children,l=>l.querySelector('select').value)
+ active='Custom'
+ drawPicks()
+ refresh()
+}
+async function refresh(){
+ const current=++version
+ requestId++
+ error()
+ try{
+  const result=await post('compare')
+  if(current!==version)return
+  comparison=result
+  render()
+ }catch(err){if(current===version)error(err.message)}
+}
+function toggle(c){
+ if(bans.has(c))bans.delete(c)
+ else if(bans.size>=5)return error('Five opponent bans selected. Remove one before adding another.')
+ else bans.add(c)
+ refresh()
+}
+function render(){
+ const b=comparison.branches.find(x=>x.branch_id===active)
+ $('branches').innerHTML=comparison.branches.map(x=>`<button aria-pressed="${active===x.branch_id}"><div><b>#${x.rank} / ${e(x.branch_id)}</b><small>${x.game5_feasible?x.rank===1?'Recommended':'Feasible':'Stranded'}</small></div><span><small>Res</small>${x.our_reserve_score}</span><span><small>Delta</small>${signed(x.reserve_delta)}</span></button>`).join('')
+ Array.from($('branches').children).forEach((el,i)=>el.onclick=()=>{active=comparison.branches[i].branch_id;render()})
+ $('bans').innerHTML=scenario.available_ban_targets.map(c=>`<button aria-pressed="${bans.has(c)}">${e(c)}</button>`).join('')
+ for(const el of $('bans').children)el.onclick=()=>toggle(el.textContent)
+ $('notice').textContent=b.redundant_bans_ignored.length?'Redundant bans ignored · '+b.redundant_bans_ignored.join(', '):''
+ $('count').textContent=b.game5_opp_bans_effective.length+' effective'
+ $('branch').textContent=active+' / '+b.label
+ $('decision').textContent='G'+comparison.decision_game+(comparison.decision_game===3?' → G5 / G4 omitted':' → G5')
+ $('stat').innerHTML=`<div><small>Legal matchings</small><br><strong>${b.our_reserve_score}</strong></div><b class="${b.game5_feasible?'good':'bad'}">${b.game5_feasible?'G5 FEASIBLE':'0 LEGAL MATCHINGS — GAME 5 STRANDED'}</b><div><small>Opp / Δ</small><br>${b.opp_reserve_score} / ${signed(b.reserve_delta)}</div>`
+ graph(b)
+ panel(b)
+}
+function graph(b){
+ const roles=Object.keys(b.our_remaining_by_role)
+ const blocked=new Set([...scenario.consumed_champions,...b.champions_consumed_now])
+ const pools=roles.map(r=>scenario.role_pools[r].filter(c=>!blocked.has(c)))
+ const names=[...new Set(pools.flat())]
+ const h=Math.max(480,24*names.length)
+ const ry=i=>(i+.5)*h/5,cy=j=>(j+.5)*h/names.length
+ const depth=i=>b.our_remaining_by_role[roles[i]].length
+ const edges=[],nodes=[]
+ roles.forEach((r,i)=>{
+  const y=ry(i),d=depth(i)
+  nodes.push(`<g class="node ${d?'':'off'}" tabindex="0" data-role="${i}" transform="translate(4 ${y})"><rect width="110" y="-26" height="52"/><text x="10" y="-4" font-size="16">${short(r)} / ${d}</text><text x="10" y="15" fill="${d<=2?'#ff7777':d===3?'#fbbf24':'#94a3b8'}">${level(d).toUpperCase()}</text></g>`)
+  pools[i].forEach(c=>{
+   const j=names.indexOf(c)
+   const kind=bans.has(c)?'cut':b.sample_composition[r]?.champion===c?'route':''
+   edges.push(`<path data-i="${i}" data-j="${j}" class="edge ${kind}" d="M114 ${y} C218 ${y} 235 ${cy(j)} 344 ${cy(j)}"/>`)
+  })
+ })
+ names.forEach((c,j)=>{
+  const flex=pools.filter(p=>p.includes(c)).length>1
+  const chosen=Object.values(b.sample_composition).some(s=>s.champion===c)
+  nodes.push(`<g role="button" aria-label="Toggle ${e(c)} ban" aria-pressed="${bans.has(c)}" tabindex="0" data-champ="${j}" class="node ${flex?'flex':''} ${chosen?'chosen':''} ${bans.has(c)?'off':''}" transform="translate(344 ${cy(j)})"><rect width="162" height="21" y="-10.5"/><text x="8" y="4">${bans.has(c)?'× ':flex?'◆ ':''}${e(c)}${flex?' / FLEX':''}</text></g>`)
+ })
+ $('chart').innerHTML=`<svg viewBox="0 0 510 ${h}" aria-label="Role and champion matching graph">${edges.join('')+nodes.join('')}</svg>`
+ function reset(){
+  $('readout').textContent='Hover a role for depth. Select a champion to toggle its ban.'
+  $('chart').querySelectorAll('.dim').forEach(p=>p.classList.remove('dim'))
+ }
+ reset()
+ for(const node of $('chart').querySelectorAll('.node')){
+  const {role,champ}=node.dataset
+  node.onfocus=node.onmouseenter=()=>{
+   for(const p of $('chart').querySelectorAll('path'))p.classList.toggle('dim',role!==undefined?p.dataset.i!==role:p.dataset.j!==champ)
+   $('readout').textContent=roles.map((r,i)=>String(i)===role||pools[i].includes(names[champ])?short(r)+' · Depth '+depth(i)+' / '+level(depth(i)):'').filter(Boolean).join('    ')
   }
+  node.onblur=node.onmouseleave=reset
+  if(champ!==undefined){
+   node.onclick=()=>toggle(names[champ])
+   node.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();node.onclick()}}
+  }
+ }
 }
-
-function selectScenario(seriesId) {
-  const found = state.scenarios.find((s) => s.series_id === seriesId);
-  if (!found) return;
-  state.activeScenario = found;
-  state.selectedBans = new Set(found.default_opp_bans || []);
-  renderHeaderAndTimeline();
-  renderBanToggles();
-  refreshComparison();
+function panel(b){
+ const id=++requestId
+ for(const btn of document.querySelectorAll('[data-tab]'))btn.setAttribute('aria-pressed',btn.dataset.tab===tab)
+ if(tab==='counter'){counter(b,id);return}
+ if(tab==='eval'){
+  $('details').innerHTML=`<h3>Chronological evaluation</h3><p>728 series · 287 held-out games (G2–5). Only earlier history informed each prediction.</p>
+  <p>Legal moves 100.00% vs 62.23% greedy. Median 1.23 ms for this evaluation.</p>
+  <p>Recall@5 13.62% vs 13.28% global. Strict comfort feasibility 98.72% vs 99.09%. Spending familiar picks can narrow later options. No win probability is inferred.</p>
+  <h3>Engineering record</h3><p>PyCharm 2026.3.2 · 24/24 native. JetBrains AI Assistant identified a missing distinct-witness assertion.</p>
+  <a href="https://github.com/Aarush2099/pinch/blob/main/docs/JETBRAINS_WORKFLOW.md">Workflow ↗</a> · <a href="https://github.com/Aarush2099/pinch/blob/main/docs/chronological_eval_report.md">Evaluation ↗</a>`
+  return
+ }
+ $('details').innerHTML=`<h3>Remaining comfort pools</h3>${Object.entries(b.our_remaining_by_role).map(([r,p])=>`<div class="metric"><b>${short(r)} · ${p.length}</b><span>${e(p.join(', ')||'Exhausted')}</span></div>`).join('')}
+ <h3>Pressure points</h3>${b.bottleneck_alerts.map(a=>`<div class="${a.severity==='CRITICAL'?'bad':'warning'}">${a.severity} / ${short(a.role)} · depth ${a.reserve_depth}</div>`).join('')||'All roles clear'}
+ <h3>Assignment witness</h3>${Object.entries(b.sample_composition).map(([r,s])=>`<div class="metric"><small>${short(r)}</small>${e(s.champion)}</div>`).join('')||'No five distinct champions available.'}`
 }
-
-function renderHeaderAndTimeline() {
-  const s = state.activeScenario;
-  els.provenanceBadge.textContent = `${s.series_id} · n=${s.sample_size} · Assignment counts only`;
-  els.matchupTitle.textContent = `${s.our_team} vs ${s.opp_team}  / Game ${s.completed_games.length + 1} plans`;
-  els.lockedCountPill.textContent = `${s.consumed_count} locked`;
-
-  els.timelineGames.innerHTML = s.completed_games
-    .map(
-      (g) => `
-      <div class="game-row">
-        <span title="Winner: ${escapeHtml(g.winner || "—")}">G${Number(g.game_number)}</span>
-        <div class="chip-grid">
-          ${g.picks.map((c) => `<span class="champ-chip locked">${escapeHtml(c)}</span>`).join("")}
-        </div>
-      </div>`
-    )
-    .join("");
-}
-
-function renderBanToggles() {
-  const s = state.activeScenario;
-  const targets = s.available_ban_targets || [];
-  els.banCountPill.textContent = `${state.selectedBans.size} selected`;
-  els.banChips.innerHTML = targets
-    .map((champ) => {
-      const active = state.selectedBans.has(champ) ? "active" : "";
-      return `<button type="button" class="ban-toggle ${active}" aria-pressed="${Boolean(active)}" data-champ="${escapeHtml(champ)}">${escapeHtml(champ)}</button>`;
+async function counter(b,id){
+ const out=$('details')
+ out.textContent='Searching legal Game 5 bans…'
+ try{
+  const result=await post('counter-pinch')
+  if(id!==requestId)return
+  out.innerHTML=`<h3>Game 5 / in-game bans</h3><p>Already planned · ${e(result.fixed_bans.join(', '))}</p><small>Solver ${result.elapsed_ms} ms · ${result.minimum_collapse===null?'No collapse in budget':result.minimum_collapse===0?'Already exhausted':'Minimum '+result.minimum_collapse+' more to collapse'}</small><div id="sizes"></div><div id="packages"></div><p id="sim" role="status"></p>`
+  for(const [name,list] of [['Top 3',result.packages],...Object.entries(result.by_size).map(([n,l])=>[n+' ban',l])]){
+   const button=document.createElement('button')
+   button.textContent=name
+   $('sizes').append(button)
+   button.onclick=()=>{
+    for(const x of $('sizes').children)x.setAttribute('aria-pressed',x===button)
+    $('sim').textContent=''
+    $('packages').innerHTML=list.map(p=>`<h3>${e(p.bans.join(' + '))}</h3><div>${p.before} → ${p.after} · ${p.after?'Feasible':'COLLAPSE'} / ${Object.entries(p.targeted_depth).map(([r,d])=>short(r)+' '+d).join(', ')}</div><button>Simulate this attack</button>`).join('')
+    $('packages').querySelectorAll('button').forEach((btn,i)=>btn.onclick=async()=>{
+     try{
+      const sim=await post('compare',{...payload(),our_g5_bans:[...result.fixed_bans,...list[i].bans]})
+      const row=sim.branches.find(x=>x.branch_id===b.branch_id)
+      if(id===requestId&&btn.isConnected)$('sim').textContent='Preview · '+row.opp_reserve_score+' opposing matchings / Δ '+signed(row.reserve_delta)+' · '+(row.opp_game5_feasible?'Feasible':'COLLAPSE')
+     }catch(err){error(err.message)}
     })
-    .join("");
-
-  els.banChips.querySelectorAll(".ban-toggle").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const champ = btn.getAttribute("data-champ");
-      if (state.selectedBans.has(champ)) {
-        state.selectedBans.delete(champ);
-      } else {
-        state.selectedBans.add(champ);
-      }
-      btn.classList.toggle("active", state.selectedBans.has(champ));
-      btn.setAttribute("aria-pressed", String(state.selectedBans.has(champ)));
-      els.banCountPill.textContent = `${state.selectedBans.size} selected`;
-      refreshComparison();
-    });
-  });
-}
-
-let revision = 0;
-async function refreshComparison() {
-  const current = ++revision;
-  const s = state.activeScenario;
-  if (!s) return;
-  const res = await fetch("/api/compare", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      scenario_id: s.series_id,
-      opp_bans: Array.from(state.selectedBans).sort(),
-    }),
-  });
-  const result = await res.json();
-  if (current !== revision) return;
-  state.lastComparison = result;
-  renderBranches(state.lastComparison);
-}
-
-const shortRole = role => role === "JUNGLE" ? "JNG" : role === "SUPPORT" ? "SUP" : role;
-
-function witness(branch) {
-  const entries = Object.entries(branch.sample_composition || {});
-  if (!branch.game5_feasible || entries.length !== 5 ||
-      new Set(entries.map(([, item]) => item.champion)).size !== 5) {
-    return '<div class="critical">No five-role assignment</div>';
+   }
   }
-  return entries.map(([role, item]) =>
-    `<div><small>${escapeHtml(shortRole(role))}</small>${escapeHtml(item.champion)}</div>`).join("");
+  $('sizes').firstChild.click()
+ }catch(err){if(id===requestId)out.textContent=err.message}
 }
-
-function renderBranches(comp) {
-  const e = escapeHtml;
-  els.branchesGrid.innerHTML = comp.branches.map(b => {
-    const rec = b.branch_id === comp.recommended_branch_id;
-    const delta = Number(b.reserve_delta);
-    const pools = Object.entries(b.our_remaining_by_role).map(([role, names]) => {
-      const depth = names.length;
-      const chips = names.map(name => e(name) + (Object.hasOwn(b.flex_overlap_champions, name)
-        ? ' <span class="flex">FLEX</span>' : '')).join(' · ');
-      return `<div class="pool ${severityForDepth(depth)}">
-        <b>${e(shortRole(role))}</b><strong>${depth}</strong>
-        <span class="track"><i style="width:${Math.min(100, depth / 6 * 100)}%"></i></span>
-        <span>${chips || 'Exhausted'}</span></div>`;
-    }).join('');
-    const ignored = b.redundant_bans_ignored || [];
-    const alerts = [
-      ...b.legality_errors.map(msg => '<p class="critical">Illegal · ' + e(msg) + '</p>'),
-      ...(ignored.length ? ['<p class="info">Redundant ban ignored · ' + e(ignored.join(', ')) + ' already spent</p>'] : []),
-      ...b.bottleneck_alerts.filter(a => a.severity === 'CRITICAL')
-        .map(a => '<p class="critical"><b>CRITICAL</b> · ' + e(a.message) + '</p>')
-    ];
-    const warnings = Object.entries(b.our_remaining_by_role).filter(([,pool]) => pool.length === 3);
-    if (!alerts.length) alerts.push(warnings.length
-      ? '<p class="warn">WARNING · ' + warnings.map(([r]) => e(shortRole(r))).join(' / ') + ' at three picks</p>'
-      : '<p class="clear">Clear · All five roles have four or more picks</p>');
-    return `<article class="branch-card panel ${rec ? 'recommended' : ''}">
-      <div class="row"><h3>${e(b.branch_id)}</h3><span class="rank">#${e(b.rank)}${rec?' RECOMMENDED':''}</span>
-        <span class="stamp ${b.game5_feasible && b.branch_legal?'clear':'critical'}">${!b.branch_legal?'ILLEGAL':b.game5_feasible?'G5 FEASIBLE':'EXHAUSTED'}</span></div>
-      <div class="caption">${e(b.label)}</div>
-      <div class="scores">
-        <div>Our reserve<strong>${e(b.our_reserve_score)}${b.our_reserve_score_exact?'':'+'}</strong></div>
-        <div>Opp reserve<strong>${e(b.opp_reserve_score)}${b.opp_reserve_score_exact?'':'+'}</strong></div>
-        <div>Delta<strong class="${delta>0?'info':delta<0?'critical':''}">${delta>0?'+':''}${delta}</strong></div>
-      </div>
-      <details class="picks"><summary><b>G${Number(comp.decision_game)}</b> ${e(b.our_picks.join(' · '))}</summary>
-        Opponent · ${e(b.opp_picks.join(' · '))}</details>
-      <div class="row cap">G5 role depth <span>${e(b.total_consumed_entering_game5)} locked</span></div>
-      ${pools}
-      <div class="alerts">${alerts.join('')}</div>
-      <div class="proof"><div class="cap">G5 assignment witness</div><div class="witness">${witness(b)}</div></div>
-    </article>`;
-  }).join('');
+for(const btn of document.querySelectorAll('[data-tab]'))btn.onclick=()=>{tab=btn.dataset.tab;render()}
+$('reset').onclick=()=>{bans=new Set(scenario.default_opp_bans);refresh()}
+$('clear').onclick=()=>{bans.clear();refresh()}
+$('locks').onclick=()=>$('timeline').hidden=!$('timeline').hidden
+document.onkeydown=ev=>{
+ if(!comparison||ev.target.matches('select,input')||document.querySelector('dialog').open||ev.ctrlKey||ev.altKey||ev.metaKey)return
+ const id=['Branch A','Branch B','Branch C','Custom'][Number(ev.key)-1]
+ if(id==='Custom'&&!custom&&!$('builder').hidden)$('builder').open=true
+ else if(comparison.branches.some(b=>b.branch_id===id)){active=id;render()}
 }
-
-async function openCoachCard() {
-  const s = state.activeScenario;
-  if (!s) return;
-  const current = revision;
-  state.lastCoachCard = null;
-  els.cardWitness.textContent = "";
-  els.coachDrawer.showModal();
-  els.coachCardPreview.textContent = "Generating Coach Card…";
-  const res = await fetch("/api/coach-card", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      scenario_id: s.series_id,
-      opp_bans: Array.from(state.selectedBans).sort(),
-    }),
-  });
-  const card = await res.json();
-  if (revision !== current || !els.coachDrawer.open) return;
-  state.lastCoachCard = card;
-  const plan = card.json.branches[0];
-  els.cardWitness.innerHTML = `<div class="cap">${escapeHtml(plan.branch_id)} / G5 assignment witness</div><div class="witness">${witness(plan)}</div>`;
-  els.coachCardPreview.textContent = state.lastCoachCard.markdown || "";
+$('close').onclick=()=>document.querySelector('dialog').close()
+for(const type of ['md','json','preview'])$(type).onclick=async()=>{
+ try{
+  const rev=version,card=await post('coach-card')
+  if(rev!==version)return
+  if(type==='preview'){
+   $('card').textContent=card.markdown
+   document.querySelector('dialog').showModal()
+   return
+  }
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([type==='md'?card.markdown:JSON.stringify(card.json,null,2)],{type:'text/plain'}))
+  a.download='pinch-coach-card-'+scenario.series_id+'.'+type
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+ }catch(err){error(err.message)}
 }
-
-function closeCoachCard() {
-  els.coachDrawer.close();
-}
-
-function triggerDownload(filename, content, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
-}
-
-els.scenarioSelect.addEventListener("change", (e) => selectScenario(e.target.value));
-els.resetBansBtn.addEventListener("click", () => {
-  if (!state.activeScenario) return;
-  state.selectedBans = new Set(state.activeScenario.default_opp_bans || []);
-  renderBanToggles();
-  refreshComparison();
-});
-els.clearBansBtn.addEventListener("click", () => {
-  state.selectedBans = new Set();
-  renderBanToggles();
-  refreshComparison();
-});
-els.openCoachCardBtn.addEventListener("click", openCoachCard);
-els.closeDrawerBtn.addEventListener("click", closeCoachCard);
-
-els.downloadMdBtn.addEventListener("click", () => {
-  if (!state.lastCoachCard) return;
-  triggerDownload(
-    `pinch-coach-card-${state.lastCoachCard.series_id}.md`,
-    state.lastCoachCard.markdown,
-    "text/markdown;charset=utf-8"
-  );
-});
-els.downloadJsonBtn.addEventListener("click", () => {
-  if (!state.lastCoachCard) return;
-  triggerDownload(
-    `pinch-coach-card-${state.lastCoachCard.series_id}.json`,
-    JSON.stringify(state.lastCoachCard.json, null, 2),
-    "application/json;charset=utf-8"
-  );
-});
-
-fetchScenarios();
+fetch('/api/scenarios').then(r=>r.json()).then(data=>{
+ if(data.mode!=='synthetic_only'||data.proprietary_data_loaded!==false)throw Error('Expected synthetic scenarios')
+ const select=$('scenarioSelect')
+ data.scenarios.forEach((s,i)=>select.add(new Option(s.event,i)))
+ select.onchange=()=>init(data.scenarios[select.value])
+ init(data.scenarios[0])
+}).catch(err=>error(err.message))

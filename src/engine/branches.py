@@ -259,6 +259,9 @@ def export_coach_card_markdown(comparison: Mapping[str, object]) -> str:
             pool_txt = ", ".join(champs) if champs else "*(NONE — EXHAUSTED)*"
             lines.append(f"| {role} | {depth} | {pool_txt} |")
 
+        witness = ", ".join(f"{role} / {slot['champion']}"
+                            for role, slot in top["sample_composition"].items())
+        lines.extend(["", f"**Assignment witness** · {witness or 'No legal matching'}"])
         if top["flex_overlap_champions"]:
             flex_parts = [
                 f"`{c}` ({'/'.join(roles)})"

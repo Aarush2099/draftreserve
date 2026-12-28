@@ -7,6 +7,10 @@
 Compare three Game 4 plans under Hard Fearless. Toggle **Sivir** in the first scenario, then reset the default bans and open **Preview Coach Card**. Render Free may take 50 seconds or more to wake. The Docker image uses the two synthetic roster files only. The Python quickstart below also works from a fresh clone.
 
 
+In the first synthetic scenario, select Branch A and hover Jayce. Two roles can use him, but the five cyan paths assign him once. Toggle a champion to test a ban. Build a fourth Game 4 plan against A’s opponent picks, then compare the changes in Game 5 reserve. The second scenario projects from Game 3 and omits intervening Game 4 picks.
+
+**Counter-pinch** recommends in-game League of Legends bans. It searches the opponent’s remaining comfort pools, excluding locks and existing bans. With Ambessa and Ryze already planned, banning Aurora, Galio and Sylas cuts Branch A’s opposing matchings from 432 to zero. Simulate the package to check it against the full solver. These counts describe the synthetic pools, not a team’s chance of winning.
+
 ## Try the synthetic coaching desk
 
 ```bash
@@ -93,3 +97,9 @@ Requires Python 3.14+ (`compression.zstd` stdlib) or `pip install zstandard` on 
 Self-hosted Barlow Condensed, Inter and JetBrains Mono include their SIL Open Font Licenses under src/web/static/fonts.
 
 Code and synthetic fixtures in this repository are released under the [MIT License](LICENSE). Proprietary hackathon match data is governed separately by the starter repository's `LICENSE.md` and is not redistributed here.
+
+## Counter-pinch search
+
+POST `/api/counter-pinch` with `{"scenario_id":"synthetic-rosters-01","branch_id":"Branch A"}`. The default search tries up to three additional bans within five total. It counts distinct lineups once and indexes each champion’s appearances as a bit set. Combining sets removes a lineup once even if multiple bans hit it. Ties use critical role count, fewer bans and alphabetical order. The minimum includes single bans. The endpoint returns the top packages overall and by size. POST `/api/compare` or `/api/coach-card` with an optional `custom_branch` array in TOP, JUNGLE, MID, BOT, SUPPORT order.
+
+On Python 3.15, 30 local calls per preset across both synthetic fixtures gave per-branch medians of 1.14–1.94 ms and a maximum of 2.764 ms across 180 calls. These measurements exclude HTTP, rendering and cold starts. Run `python -m unittest discover -s tests -v` for the exhaustive small-roster comparison.

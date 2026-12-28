@@ -32,6 +32,7 @@ from src.engine.branches import (
     export_coach_card_json,
     export_coach_card_markdown,
 )
+from src.engine.counter_pinch import find_counter_pinch_bans
 from src.engine.fearless import FearlessSeriesState
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -74,6 +75,30 @@ def validate_ban_list(raw: Any, field_name: str) -> tuple[list[str] | None, str 
     return cleaned, None
 
 
+def custom_options(data):
+    base = data["candidate_branches"][0]
+    blocked = set(base["opp_picks"] + base.get("planned_bans", []))
+    for game in data["completed_games"]:
+        blocked.update(game["picks"])
+    return {slot["role"]: sorted(set(slot["champions"]) - blocked)
+            for slot in data["our_roster"].values()}
+
+
+def with_custom_branch(data, picks):
+    if len(data["completed_games"]) != 3:
+        raise ValueError("Choose the Game 4 scenario to build a branch")
+    if not isinstance(picks, list) or len(picks) != 5 or not all(isinstance(c, str) for c in picks):
+        raise ValueError("Choose five Game 4 champions in role order")
+    if len(set(picks)) != 5:
+        raise ValueError("Choose five distinct champions")
+    for (role, legal), pick in zip(custom_options(data).items(), picks):
+        if pick not in legal:
+            raise ValueError(f"{role} pick is locked, banned or outside the legal comfort pool")
+    presets = data["candidate_branches"]
+    custom = dict(presets[0], branch_id="Custom", label="Custom Game 4", our_picks=picks)
+    return dict(data, candidate_branches=[*presets, custom])
+
+
 def build_scenario_summary(data: dict[str, Any]) -> dict[str, Any]:
     """Return UI-friendly metadata and interactive ban candidates for a scenario."""
     consumed: set[str] = set()
@@ -105,6 +130,8 @@ def build_scenario_summary(data: dict[str, Any]) -> dict[str, Any]:
         "default_opp_bans": list(data.get("opp_ban_assumptions", [])),
         "default_our_g5_bans": list(data.get("our_g5_ban_assumptions", [])),
         "available_ban_targets": ban_pool,
+        "role_pools": {v["role"]: v["champions"] for v in data["our_roster"].values()},
+        "custom_options": custom_options(data) if len(data["completed_games"]) == 3 else {},
         "branch_pick_champions": sorted(all_branch_picks),
         "candidate_branches": [
             {
@@ -269,7 +296,7 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
             parsed = urlparse(self.path)
             path = parsed.path
 
-            if path not in ("/api/compare", "/api/coach-card"):
+            if path not in ("/api/compare", "/api/coach-card", "/api/counter-pinch"):
                 self._send_json({"error": "Not found"}, status=HTTPStatus.NOT_FOUND)
                 return
 
@@ -293,6 +320,27 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
                 self._send_json({"error": our_err}, status=HTTPStatus.BAD_REQUEST)
                 return
 
+            try:
+                if "custom_branch" in body:
+                    scenario = with_custom_branch(scenario, body["custom_branch"])
+                if path == "/api/counter-pinch":
+                    branch = next((b for b in scenario["candidate_branches"]
+                                   if b["branch_id"] == body.get("branch_id")), None)
+                    if not branch:
+                        raise ValueError("Choose a listed branch")
+                    state = FearlessSeriesState.from_completed_games(
+                        series_id=scenario["series_id"], games=scenario["completed_games"],
+                        teams=(scenario["our_team"], scenario["opp_team"]))
+                    result = find_counter_pinch_bans(
+                        state, scenario["opp_roster"], branch["our_picks"] + branch["opp_picks"],
+                        body.get("max_bans", 3),
+                        fixed_bans=scenario["our_g5_ban_assumptions"] if our_g5_bans is None else our_g5_bans,
+                        unavailable=scenario["opp_ban_assumptions"] if opp_bans is None else opp_bans)
+                    self._send_json(result)
+                    return
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+                return
             comp = evaluate_scenario(scenario, opp_bans=opp_bans, our_g5_bans=our_g5_bans)
 
             if path == "/api/compare":

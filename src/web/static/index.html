@@ -13,49 +13,30 @@
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="40" height="26" viewBox="0 0 40 26"><path fill="#334155" d="M0 24 6 2h5L5 24zm7 0L13 2h5l-6 22zm7 0L20 2h5l-6 22zm7 0L27 2h5l-6 22z"/><path fill="#38BDF8" d="M28 24 34 2h5l-6 22z"/></svg> <h1>Pinch</h1><span class="sub">Hard Fearless Prep Desk</span>
   <select id="scenarioSelect" aria-label="Synthetic scenario"></select>
   <span class="badge">Synthetic Fixture Mode · No GRID Data</span>
+<button id="locks"></button><button id="md">↓ .md</button><button id="json">↓ .json</button>
 </div></header>
-<main class="wrap">
-  <section class="rail panel" aria-label="Series lock rail">
-    <div class="lock"><span class="cap">Series locks</span><strong id="lockedCountPill"></strong></div>
-    <div id="timelineGames"></div>
-  </section>
-  <section class="bans panel" aria-label="Game 5 opponent bans">
-    <div class="row"><h2><em>G5</em> Opponent bans</h2><span class="cap" id="banCountPill"></span>
-      <button id="resetBansBtn">Reset default bans</button><button id="clearBansBtn">Clear</button>
-    </div>
-    <div id="banChips"></div>
-  </section>
-  <div class="row match"><h2 id="matchupTitle">Branch comparison</h2><span id="provenanceBadge" class="cap"></span></div>
-  <section id="branchesGrid" aria-label="Ranked branches" aria-live="polite"></section>
-  <footer class="row"><span>Draft Games 1–4 without stranding Game 5.</span><small>Reserve counts distinct assignments. Delta = ours − theirs.</small>
-    <button class="primary" id="openCoachCardBtn">Preview Coach Card →</button>
-  </footer>
-<details id="workflow" class="panel">
-  <summary>Pinch / JetBrains workflow</summary>
-  <div class="brief">
-    <span class="cap">Engineering record · github.com/Aarush2099/pinch &nbsp; / &nbsp; 26 Dec 2026 &nbsp; / &nbsp; Synthetic fixtures</span>
-    <h2>Five roles. Five distinct champions.</h2>
-    <div class="scores">
-      <div>PyCharm 2026.3.2 · native<strong>24/24</strong></div>
-      <div>Python 3.15.3 · IDE runtime<strong>228 ms</strong></div>
-      <div>Expanded CLI suite<strong>32/32</strong></div>
-    </div>
-    <h3>JetBrains AI Assistant review</h3>
-    <p>Jayce can cover top or mid. The test counted three assignments before taking Jayce and one afterward. It never checked the example lineup itself.</p>
-    <h3>What changed in the test</h3>
-    <p>The test now requires all five role keys and five unique champions in both lineups. After the pick, it also excludes the consumed and banned champions.</p>
-    <a href="https://github.com/Aarush2099/pinch/blob/main/docs/JETBRAINS_WORKFLOW.md">Workflow notes ↗</a> &nbsp; / &nbsp;
-    <a href="https://github.com/Aarush2099/pinch/blob/main/tests/test_engine.py">Flex test ↗</a>
-  </div>
-</details>
+<div id="timeline" hidden></div>
+<div id="error" role="alert" hidden></div>
+<main>
+<aside>
+<div class="bar"><h2>Draft branches</h2><small>Keys 1 – 4</small></div>
+<div id="branches"></div>
+<details id="builder"><summary>+ Custom G4 builder</summary><div id="picks"></div><small>Opponent picks and G4 bans follow A.</small></details>
+<div class="bar"><h2>Opponent G5 bans</h2><small id="count"></small></div>
+<div id="bans"></div><div id="notice"></div>
+<div class="row"><button id="reset">Reset bans</button><button id="clear">Clear</button></div>
+</aside>
+<section>
+<div class="bar"><h2 id="branch"></h2><small id="decision"></small></div>
+<div id="stat"></div>
+<div id="chart"></div>
+<div id="readout" aria-live="polite"></div>
+<div class="legend"><span>━ Witness</span><span>┄ Backup</span><span>◆ Flex</span><span>× Banned</span></div>
+</section>
+<aside>
+<nav><button data-tab="ours">Our reserve</button><button data-tab="counter">Counter-pinch</button><button data-tab="eval">Eval</button></nav>
+<div id="details"></div><button id="preview">Preview Coach Card ↗</button>
+</aside>
 </main>
-<dialog id="coachDrawer" aria-labelledby="cardTitle">
-  <div class="row"><h2 id="cardTitle">Pinch / Coach Card</h2>
-    <button id="downloadMdBtn">Download .md</button><button id="downloadJsonBtn">Download .json</button>
-    <button id="closeDrawerBtn">Close</button>
-  </div>
-  <div id="cardWitness"></div>
-  <pre id="coachCardPreview"></pre>
-</dialog>
-</body>
-</html>
+<dialog><div class="bar"><h2>Pinch / Coach Card</h2><button id="close">Close</button></div><pre id="card"></pre></dialog>
+</body></html>
