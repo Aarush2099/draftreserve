@@ -1,27 +1,25 @@
-# Pinch · Human narration · 2:40
+# Pinch / 2:40
 
-[Open the synthetic desk](https://pinch-26c1.onrender.com/) before recording. Allow time for the free service to wake.
+**0:00–0:25 · Series rail**
 
-**0:00–0:25 · Branch A**
+Imagine reaching the fifth game of a League of Legends series with your best two players counting on the same champion. Under Hard Fearless, every pick from either side is locked for the rest of the series. Pinch lets a coach see that collision before committing a draft.
 
-In Hard Fearless, both teams lose access to every champion picked earlier in the series. After four games, forty champions are gone. We have one draft left before that point. Can our coach spend a favorite now and still field five distinct comfort picks in Game 5?
+**0:25–0:55 · Scrub G1 through G5**
 
-**0:25–0:55 · Hover Jayce, switch to C, toggle Sivir**
+These rosters are synthetic. After Game 1, ten champions are gone. After Game 3, thirty are gone. Game 4 adds the selected plan. Game 5 adds our ban assumptions. Those two lines track the exact number of legal assignments left for each side.
 
-These synthetic teams have thirty picks locked. The blue paths give us one legal lineup out of five hundred forty. Jayce can cover top or mid, but only once. Branch C drops to three hundred sixty lineups. Ban Sivir here and nothing changes. The opponent already picked Sivir in Game 4.
+**0:55–1:30 · Branch A, press C and simulate**
 
-**0:55–1:25 · Clear bans and select Camille, Jayce, K’Sante and Sion**
+We have five hundred forty lineups. They have four hundred thirty-two. With Ambessa and Ryze already planned, what could our last three bans do? Pick this package. Watch the opposing mid lane lose Aurora, Galio and Sylas. No mid pick means no complete lineup. That’s a collapse in these comfort pools, not a prediction of victory.
 
-Watch top lane. With the last option gone, there’s no matching. Reset the bans and open the custom builder. Spending Jayce on top takes him away from mid too. The solver ranks that plan alongside our three presets.
+**1:30–1:55 · Reset and build**
 
-**1:25–1:55 · Return to A, open Counter-pinch and simulate the first package**
-
-Now look at their roster. We’ve already planned two bans. Three more remove every remaining mid pick. Their reserve falls from four hundred thirty-two to zero. This is an in-game recommendation under these assumptions. I can check it with the full solver and export the desk comparison as Markdown or JSON.
+Take Jayce on top in our custom plan. He disappears from mid too. The five blue paths show one legal lineup. Compare the remaining choices against the three original plans. Export the Coach Card with the assignment and alerts.
 
 **1:55–2:25 · Eval and workflow**
 
-JetBrains AI Assistant spotted a missing check for five distinct champions. PyCharm ran twenty-four tests. The latest command-line suite passes thirty-eight. Across seven hundred twenty-eight series, player-conditioned recall improved slightly, but strict feasibility slipped from 99.09 to 98.72 percent. Spending comfort can narrow future options.
+JetBrains AI Assistant spotted a missing check for five distinct champions. The original PyCharm run covered twenty-four tests. The current command-line suite passes forty-two. Across seven hundred twenty-eight series, player-conditioned recall improved slightly, while strict feasibility dipped from 99.09 to 98.72 percent.
 
-**2:25–2:40 · Repository**
+**2:25–2:40 · Source**
 
-The public demo uses only synthetic rosters. The repository includes the exact matching tests, the data guard and aggregate evaluation. None of these numbers predicts who wins.
+The public desk uses synthetic fixtures. The repository includes the solver, aggregate evaluation and data guard. A coach can inspect the assumptions and change them.

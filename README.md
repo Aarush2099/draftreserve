@@ -7,6 +7,10 @@
 Compare three Game 4 plans under Hard Fearless. Toggle **Sivir** in the first scenario, then reset the default bans and open **Preview Coach Card**. Render Free may take 50 seconds or more to wake. The Docker image uses the two synthetic roster files only. The Python quickstart below also works from a fresh clone.
 
 
+Scrub G1–G3 to see both teams after each game's picks. G4 applies the active branch. G5 keeps those locks and applies assumed bans. The sparkline plots exact assignments for each roster, with a gap for missing rounds. Press **O** to switch graphs or **C** to open Counter-pinch. Simulate the first package on Branch A to see the opponent lose every MID option and fall from 432 assignments to zero. Reset to return to our roster.
+
+Once the page loads, the four API calls retry HTTP 502, 503 and 504 up to three times after 1.5, 3 and 6 seconds. The first page request still depends on Render waking up.
+
 In the first synthetic scenario, select Branch A and hover Jayce. Two roles can use him, but the five cyan paths assign him once. Toggle a champion to test a ban. Build a fourth Game 4 plan against A’s opponent picks, then compare the changes in Game 5 reserve. The second scenario projects from Game 3 and omits intervening Game 4 picks.
 
 **Counter-pinch** recommends in-game League of Legends bans. It searches the opponent’s remaining comfort pools, excluding locks and existing bans. With Ambessa and Ryze already planned, banning Aurora, Galio and Sylas cuts Branch A’s opposing matchings from 432 to zero. Simulate the package to check it against the full solver. These counts describe the synthetic pools, not a team’s chance of winning.

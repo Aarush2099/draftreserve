@@ -72,6 +72,22 @@ class TestWebAPI(unittest.TestCase):
             caught.exception.close()
             self.assertEqual(caught.exception.code, 413 if "extra" in kw else 400)
 
+    def test_graph_contract(self):
+        body = dict(scenario_id="synthetic-rosters-01", branch_id="Branch A")
+        _, result = self._post_json("/api/compare", body)
+        self.assertEqual(len(result["history"]), 3)
+        a = result["branches"][0]
+        self.assertEqual(a["decision"]["game"], 4)
+        self.assertEqual(len(a["opp_sample_composition"]), 5)
+        self.assertEqual(a["opp_reserve_score"], 432)
+        _, counter = self._post_json("/api/counter-pinch", body)
+        package = counter["packages"][0]
+        self.assertEqual(package["after"], 0)
+        self.assertEqual(package["opp_sample_composition"], {})
+        self.assertIn([], package["opp_remaining_by_role"].values())
+        _, raw = self._get("/api/scenarios")
+        self.assertEqual(len(json.loads(raw)["scenarios"][0]["opp_role_pools"]), 5)
+
     def test_index_serves_html(self) -> None:
         status, body = self._get("/")
         self.assertEqual(status, 200)

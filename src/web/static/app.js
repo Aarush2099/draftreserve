@@ -4,6 +4,80 @@ const short=r=>({JUNGLE:'JNG',SUPPORT:'SUP'}[r]||r)
 const signed=n=>n>0?'+'+n:String(n)
 const level=n=>!n?'Exhausted':n<=2?'Critical':n===3?'Warning':'Clear'
 let scenario,bans,active,custom,comparison,tab='ours',version=0,requestId=0
+let game=5, opponent=false, attack=null, simulationId=0
+const retries=new Map()
+async function resilient(url,options){
+ const key=Symbol()
+ function status(){
+  const banner=$('wake')
+  banner.hidden=!retries.size
+  banner.textContent=retries.size?'ENGINE WAKING (RENDER FREE COLD START) — RETRY '+Math.max(...retries.values())+'/3':''
+ }
+ try{
+  for(let attempt=0;;attempt++){
+   const response=await fetch(url,options)
+   if(![502,503,504].includes(response.status)||attempt===3){
+    if(!response.ok&&response.status>=500)throw Error('Engine unavailable (HTTP '+response.status+'). Please retry.')
+    return response
+   }
+   retries.set(key,attempt+1)
+   status()
+   await new Promise(resolve=>setTimeout(resolve,[1500,3000,6000][attempt]))
+  }
+ }finally{retries.delete(key);status()}
+}
+function resetProjection(){
+ game=5
+ opponent=false
+ attack=null
+ simulationId++
+}
+function inspectGraph(){
+ if(!comparison)return
+ const original=comparison.branches.find(x=>x.branch_id===active)
+ if(!original)return
+ const row=attack||original
+ const points=[...comparison.history,row.decision]
+ const projection={
+  game:5,locked:row.decision.locked,
+  ours:{remaining_by_role:row.our_remaining_by_role,reserve_score:row.our_reserve_score,sample_assignment:row.sample_composition},
+  opponent:{remaining_by_role:row.opp_remaining_by_role,reserve_score:row.opp_reserve_score,sample_assignment:row.opp_sample_composition}
+ }
+ points.push(projection)
+ const point=points.find(s=>s.game===game)||projection
+ const focus=opponent?point.opponent:point.ours
+ const score=focus.reserve_score
+ $('oursGraph').setAttribute('aria-pressed',!opponent)
+ $('oppGraph').setAttribute('aria-pressed',opponent)
+ $('undo').hidden=!attack
+ $('scrub').replaceChildren()
+ for(let n=1;n<=5;n++){
+  const step=points.find(s=>s.game===n)
+  const btn=document.createElement('button')
+  btn.disabled=!step
+  btn.textContent='G'+n+(n===5?' / Projected':!step?' / Omitted':n===comparison.decision_game?' / Active':'')
+  btn.setAttribute('aria-pressed',n===game)
+  if(step)btn.title=step.locked.length+' locked · Our '+step.ours.reserve_score+' / Opp '+step.opponent.reserve_score
+  btn.onclick=()=>{game=n;inspectGraph()}
+  $('scrub').append(btn)
+ }
+ const high=Math.max(...points.flatMap(p=>[p.ours.reserve_score,p.opponent.reserve_score]),1)
+ const lines=['opponent','ours'].map((team,i)=>{
+  const color=i?'#38bdf8':'#94a3b8'
+  const series=points.map(p=>[8+(p.game-1)*49,37-32*p[team].reserve_score/high])
+  return `<path d="${series.map(([x,y],j)=>(!j||points[j].game-points[j-1].game>1?'M':'L')+x+' '+y).join(' ')}" stroke="${color}" fill="none" stroke-width="2"/>`+series.map(([x,y],j)=>`<circle cx="${x}" cy="${y}" r="${points[j].game===game?4:2.5}" fill="${color}"><title>G${points[j].game} ${team} · ${points[j][team].reserve_score}</title></circle>`).join('')
+ })
+ $('decay').innerHTML=lines.join('')
+ $('numbers').innerHTML=`<span class="good">OUR ${point.ours.reserve_score}</span> / OPP ${point.opponent.reserve_score} · ${point.locked.length} LOCKED`
+ $('decision').textContent='G'+game+(game===5?' / Projected':' / After picks')
+ const label=score?(game===5?'G5 FEASIBLE':'FEASIBLE'):'0 LEGAL MATCHINGS — '+(opponent?'OPPONENT STRANDED IN GAME 5':'GAME 5 STRANDED')
+ $('stat').innerHTML=`<div><small>${opponent?'Opponent':'Our'} matchings</small><br><strong>${attack&&opponent&&game===5?original.opp_reserve_score+' → ':''}${score}</strong></div><b class="${score?'good':'bad'}">${label}</b><div><small>Our Δ</small><br>${signed(point.ours.reserve_score-point.opponent.reserve_score)}</div>`
+ const banned=new Set(game===5?(opponent?row.game5_our_bans_effective:row.game5_opp_bans_effective):[])
+ graph({our_remaining_by_role:focus.remaining_by_role,sample_composition:focus.sample_assignment},new Set(point.locked),banned)
+}
+$('oursGraph').onclick=()=>{opponent=false;inspectGraph()}
+$('oppGraph').onclick=()=>{opponent=true;inspectGraph()}
+$('undo').onclick=()=>{resetProjection();$('sim')?.replaceChildren();inspectGraph()}
 function error(message=''){
  $('error').hidden=!message
  $('error').textContent=message
@@ -12,7 +86,7 @@ function payload(){
  return {scenario_id:scenario.series_id,opp_bans:[...bans],branch_id:active,...(custom?{custom_branch:custom}:{})}
 }
 async function post(route,data=payload()){
- const res=await fetch('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const res=await resilient('/api/'+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
  const body=await res.json()
  if(!res.ok)throw Error(body.error)
  return body
@@ -48,6 +122,7 @@ $('picks').onchange=()=>{
  refresh()
 }
 async function refresh(){
+ resetProjection()
  const current=++version
  requestId++
  error()
@@ -65,6 +140,7 @@ function toggle(c){
  refresh()
 }
 function render(){
+ resetProjection()
  const b=comparison.branches.find(x=>x.branch_id===active)
  $('branches').innerHTML=comparison.branches.map(x=>`<button aria-pressed="${active===x.branch_id}"><div><b>#${x.rank} / ${e(x.branch_id)}</b><small>${x.game5_feasible?x.rank===1?'Recommended':'Feasible':'Stranded'}</small></div><span><small>Res</small>${x.our_reserve_score}</span><span><small>Delta</small>${signed(x.reserve_delta)}</span></button>`).join('')
  Array.from($('branches').children).forEach((el,i)=>el.onclick=()=>{active=comparison.branches[i].branch_id;render()})
@@ -73,15 +149,14 @@ function render(){
  $('notice').textContent=b.redundant_bans_ignored.length?'Redundant bans ignored · '+b.redundant_bans_ignored.join(', '):''
  $('count').textContent=b.game5_opp_bans_effective.length+' effective'
  $('branch').textContent=active+' / '+b.label
- $('decision').textContent='G'+comparison.decision_game+(comparison.decision_game===3?' → G5 / G4 omitted':' → G5')
- $('stat').innerHTML=`<div><small>Legal matchings</small><br><strong>${b.our_reserve_score}</strong></div><b class="${b.game5_feasible?'good':'bad'}">${b.game5_feasible?'G5 FEASIBLE':'0 LEGAL MATCHINGS — GAME 5 STRANDED'}</b><div><small>Opp / Δ</small><br>${b.opp_reserve_score} / ${signed(b.reserve_delta)}</div>`
- graph(b)
+ inspectGraph()
  panel(b)
 }
-function graph(b){
+function graph(b,blocked,bans){
+ const interactive=!opponent&&game===5
  const roles=Object.keys(b.our_remaining_by_role)
- const blocked=new Set([...scenario.consumed_champions,...b.champions_consumed_now])
- const pools=roles.map(r=>scenario.role_pools[r].filter(c=>!blocked.has(c)))
+ const roster=opponent?scenario.opp_role_pools:scenario.role_pools
+ const pools=roles.map(r=>roster[r].filter(c=>!blocked.has(c)))
  const names=[...new Set(pools.flat())]
  const h=Math.max(480,24*names.length)
  const ry=i=>(i+.5)*h/5,cy=j=>(j+.5)*h/names.length
@@ -99,11 +174,11 @@ function graph(b){
  names.forEach((c,j)=>{
   const flex=pools.filter(p=>p.includes(c)).length>1
   const chosen=Object.values(b.sample_composition).some(s=>s.champion===c)
-  nodes.push(`<g role="button" aria-label="Toggle ${e(c)} ban" aria-pressed="${bans.has(c)}" tabindex="0" data-champ="${j}" class="node ${flex?'flex':''} ${chosen?'chosen':''} ${bans.has(c)?'off':''}" transform="translate(344 ${cy(j)})"><rect width="162" height="21" y="-10.5"/><text x="8" y="4">${bans.has(c)?'× ':flex?'◆ ':''}${e(c)}${flex?' / FLEX':''}</text></g>`)
+  nodes.push(`<g role="${interactive?'button':'img'}" aria-label="${interactive?'Toggle '+e(c)+' ban':e(c)}" aria-pressed="${bans.has(c)}" tabindex="0" data-champ="${j}" class="node ${flex?'flex':''} ${chosen?'chosen':''} ${bans.has(c)?'off':''}" transform="translate(344 ${cy(j)})"><rect width="162" height="21" y="-10.5"/><text x="8" y="4">${bans.has(c)?'× ':flex?'◆ ':''}${e(c)}${flex?' / FLEX':''}</text></g>`)
  })
  $('chart').innerHTML=`<svg viewBox="0 0 510 ${h}" aria-label="Role and champion matching graph">${edges.join('')+nodes.join('')}</svg>`
  function reset(){
-  $('readout').textContent='Hover a role for depth. Select a champion to toggle its ban.'
+  $('readout').textContent=interactive?'Hover a role for depth. Select a champion to toggle its ban.':opponent?'Opponent pools · Crimson paths show assumed bans.':'Post-game pools · Select G5 to test bans.'
   $('chart').querySelectorAll('.dim').forEach(p=>p.classList.remove('dim'))
  }
  reset()
@@ -114,7 +189,7 @@ function graph(b){
    $('readout').textContent=roles.map((r,i)=>String(i)===role||pools[i].includes(names[champ])?short(r)+' · Depth '+depth(i)+' / '+level(depth(i)):'').filter(Boolean).join('    ')
   }
   node.onblur=node.onmouseleave=reset
-  if(champ!==undefined){
+  if(interactive&&champ!==undefined){
    node.onclick=()=>toggle(names[champ])
    node.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();node.onclick()}}
   }
@@ -149,13 +224,20 @@ async function counter(b,id){
    $('sizes').append(button)
    button.onclick=()=>{
     for(const x of $('sizes').children)x.setAttribute('aria-pressed',x===button)
+    if(attack){resetProjection();inspectGraph()}
     $('sim').textContent=''
     $('packages').innerHTML=list.map(p=>`<h3>${e(p.bans.join(' + '))}</h3><div>${p.before} → ${p.after} · ${p.after?'Feasible':'COLLAPSE'} / ${Object.entries(p.targeted_depth).map(([r,d])=>short(r)+' '+d).join(', ')}</div><button>Simulate this attack</button>`).join('')
     $('packages').querySelectorAll('button').forEach((btn,i)=>btn.onclick=async()=>{
      try{
+      const serial=++simulationId
       const sim=await post('compare',{...payload(),our_g5_bans:[...result.fixed_bans,...list[i].bans]})
       const row=sim.branches.find(x=>x.branch_id===b.branch_id)
-      if(id===requestId&&btn.isConnected)$('sim').textContent='Preview · '+row.opp_reserve_score+' opposing matchings / Δ '+signed(row.reserve_delta)+' · '+(row.opp_game5_feasible?'Feasible':'COLLAPSE')
+      if(id!==requestId||!btn.isConnected||serial!==simulationId)return
+      attack=row
+      opponent=true
+      game=5
+      inspectGraph()
+      $('sim').textContent='Preview · '+row.opp_reserve_score+' opposing matchings / Δ '+signed(row.reserve_delta)+' · '+(row.opp_game5_feasible?'Feasible':'COLLAPSE')
      }catch(err){error(err.message)}
     })
    }
@@ -169,6 +251,8 @@ $('clear').onclick=()=>{bans.clear();refresh()}
 $('locks').onclick=()=>$('timeline').hidden=!$('timeline').hidden
 document.onkeydown=ev=>{
  if(!comparison||ev.target.matches('select,input')||document.querySelector('dialog').open||ev.ctrlKey||ev.altKey||ev.metaKey)return
+ if(ev.key.toLowerCase()==='o'){opponent=!opponent;inspectGraph();return}
+ if(ev.key.toLowerCase()==='c'){$('details').closest('aside').querySelector('[data-tab=counter]').click();return}
  const id=['Branch A','Branch B','Branch C','Custom'][Number(ev.key)-1]
  if(id==='Custom'&&!custom&&!$('builder').hidden)$('builder').open=true
  else if(comparison.branches.some(b=>b.branch_id===id)){active=id;render()}
@@ -190,7 +274,7 @@ for(const type of ['md','json','preview'])$(type).onclick=async()=>{
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }catch(err){error(err.message)}
 }
-fetch('/api/scenarios').then(r=>r.json()).then(data=>{
+resilient('/api/scenarios').then(r=>r.json()).then(data=>{
  if(data.mode!=='synthetic_only'||data.proprietary_data_loaded!==false)throw Error('Expected synthetic scenarios')
  const select=$('scenarioSelect')
  data.scenarios.forEach((s,i)=>select.add(new Option(s.event,i)))

@@ -32,6 +32,8 @@ from src.engine.branches import (
     export_coach_card_json,
     export_coach_card_markdown,
 )
+from src.engine.timeline import attach_timeline
+from src.engine.roles import solve_team_assignments
 from src.engine.counter_pinch import find_counter_pinch_bans
 from src.engine.fearless import FearlessSeriesState
 
@@ -130,6 +132,7 @@ def build_scenario_summary(data: dict[str, Any]) -> dict[str, Any]:
         "default_opp_bans": list(data.get("opp_ban_assumptions", [])),
         "default_our_g5_bans": list(data.get("our_g5_ban_assumptions", [])),
         "available_ban_targets": ban_pool,
+        "opp_role_pools": {v["role"]: v["champions"] for v in data["opp_roster"].values()},
         "role_pools": {v["role"]: v["champions"] for v in data["our_roster"].values()},
         "custom_options": custom_options(data) if len(data["completed_games"]) == 3 else {},
         "branch_pick_champions": sorted(all_branch_picks),
@@ -156,7 +159,7 @@ def evaluate_scenario(
         games=data["completed_games"],
         teams=(data["our_team"], data["opp_team"]),
     )
-    return compare_draft_branches(
+    comparison = compare_draft_branches(
         series_state=state,
         our_roster=data["our_roster"],
         opp_roster=data["opp_roster"],
@@ -168,6 +171,7 @@ def evaluate_scenario(
         our_team_name=data["our_team"],
         opp_team_name=data["opp_team"],
     )
+    return attach_timeline(data, comparison)
 
 
 def make_handler(scenarios: dict[str, dict[str, Any]]):
@@ -304,6 +308,15 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
             if body_err is not None or body is None:
                 status, msg = body_err if body_err else (HTTPStatus.BAD_REQUEST, "Bad request")
                 self._send_json({"error": msg}, status=status)
+                if status == HTTPStatus.REQUEST_ENTITY_TOO_LARGE:
+                    # Let Windows deliver 413 before closing a socket with unread input.
+                    # Discard only a bounded chunk, never parse an oversized body.
+                    self.close_connection = True
+                    self.connection.settimeout(0.15)
+                    try:
+                        self.rfile.read(min(int(self.headers["Content-Length"]), 2 * MAX_POST_BODY_BYTES))
+                    except OSError:
+                        pass
                 return
 
             scenario, sid_err = self._resolve_scenario(body.get("scenario_id"))
@@ -336,6 +349,13 @@ def make_handler(scenarios: dict[str, dict[str, Any]]):
                         body.get("max_bans", 3),
                         fixed_bans=scenario["our_g5_ban_assumptions"] if our_g5_bans is None else our_g5_bans,
                         unavailable=scenario["opp_ban_assumptions"] if opp_bans is None else opp_bans)
+                    blocked = state.consumed_including_current().union(
+                        branch["our_picks"], branch["opp_picks"])
+                    for package in result["packages"]:
+                        solved = solve_team_assignments(
+                            scenario["opp_roster"], blocked, result["fixed_bans"] + package["bans"])
+                        package["opp_remaining_by_role"] = solved["remaining_by_role"]
+                        package["opp_sample_composition"] = solved["sample_assignment"]
                     self._send_json(result)
                     return
             except ValueError as exc:

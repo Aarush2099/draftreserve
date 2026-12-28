@@ -63,3 +63,20 @@ dialog::backdrop{background:#000b}pre{white-space:pre-wrap;overflow-wrap:anywher
 a{color:var(--blue)}
 @media(max-width:1050px){header,.row{height:auto;flex-wrap:wrap}#scenarioSelect{max-width:90vw;margin:0}main{grid-template-columns:1fr}#chart svg{height:auto}aside{padding-bottom:12px}nav{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.series,.switch{display:flex;align-items:center;gap:8px}
+.series{border-bottom:1px solid var(--line);padding:4px 15px;justify-content:space-between}
+#scrub{display:flex;gap:3px}
+#decay{width:212px;height:42px}
+#numbers,#wake,.switch button,#scrub button{font:11px var(--mono);text-transform:uppercase;color:#b9c7da}
+#scrub button[aria-pressed=true],.switch button[aria-pressed=true]{color:var(--blue)}
+.switch{margin-top:6px;flex-wrap:wrap}
+#undo,#wake{color:var(--gold)}
+#wake{padding:8px;text-align:center}
+main{min-height:calc(100vh - 99px)}
+#chart svg{height:clamp(385px,calc(100vh - 349px),710px)}
+#stat .bad{max-width:48%;font:600 17px var(--title);padding:4px;text-align:center}
+#stat strong{font-size:36px;white-space:nowrap}
+#chart .node[role=img]{cursor:default}
+#chart .cut{stroke-width:1.8;opacity:.85}
+@media(max-width:1050px){.series,#scrub{flex-wrap:wrap}#chart svg{height:auto}}
