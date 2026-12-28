@@ -18,7 +18,7 @@ Take Jayce on top in our custom plan. He disappears from mid too. The five blue 
 
 **1:55–2:25 · Eval and workflow**
 
-JetBrains AI Assistant spotted a missing check for five distinct champions. The original PyCharm run covered twenty-four tests. The current command-line suite passes forty-two. Across seven hundred twenty-eight series, player-conditioned recall improved slightly, while strict feasibility dipped from 99.09 to 98.72 percent.
+JetBrains AI Assistant spotted a missing check for five distinct champions. All forty-two tests passed in PyCharm and on the command line. We also reviewed how the optimizer handles ties. Across seven hundred twenty-eight series, player-conditioned recall improved slightly, while strict feasibility dipped from 99.09 to 98.72 percent.
 
 **2:25–2:40 · Source**
 

@@ -1,6 +1,6 @@
 # Pinch | PyCharm and JetBrains AI Assistant
 
-The recorded sessions took place under the original DraftReserve name. The public brand is now Pinch.
+The original sessions took place under the original DraftReserve name. The public brand is now Pinch.
 
 ### 2026-12-26 — Day 2 review (PyCharm 2026.3.2)
 
@@ -21,3 +21,11 @@ The recorded sessions took place under the original DraftReserve name. The publi
 ### Follow-through
 
 Commit 790af72 hardened the flex test in tests/test_engine.py. It now checks all five role keys and five distinct champions before and after consuming Jayce, and excludes consumed and banned champions afterward. A fresh clone of 13c4379 passed 32/32 via command-line unittest discovery. The verified native IDE count remains 24/24.
+
+### 2026-12-28 | Wave 2 optimizer review
+
+At [3a478eb](https://github.com/Aarush2099/pinch/commit/3a478eb27fa69fb421d80ccb311dd2d74efbc8bf), PyCharm 2026.3.2 ran `Python tests in tests` with Python 3.15.3. The native Run window reported **42 tests passed, 42 tests total, 1 sec 588 ms**. Command-line discovery independently passed 42/42.
+
+I asked JetBrains AI in PyCharm whether pruning could miss an optimal three-ban collapse in [counter_pinch.py](../src/engine/counter_pinch.py). The review found no such skip. I checked the ranking condition against the source. The solver unions champion bitmasks so a lineup hit twice counts once. It skips further ranking only when a package leaves strictly more compositions than the current third-place package. Ties still compete on critical role count, package size and champion order.
+
+The search excludes unavailable champions and rejects rosters outside the exact counting limit. The review covered this synthetic optimizer only.
